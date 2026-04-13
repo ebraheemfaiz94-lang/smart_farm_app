@@ -1,0 +1,34 @@
+{
+    "tomato": {
+      "name": "طماطم",
+      "soil": {"type": "loamy", "ph_min": 5.5, "ph_max": 7.5},
+      "climate": {"temp_min": 18, "temp_max": 30},
+      "water": {
+        "total_mm": 500,
+        "kc": {"initial": 0.5, "mid": 1.15, "end": 0.8}
+      },
+      "fertilizer": {"type": "NPK", "ratio": "20-20-20"}
+    },
+  
+    "potato": {
+      "name": "بطاطس",
+      "soil": {"type": "sandy", "ph_min": 5.0, "ph_max": 6.5},
+      "climate": {"temp_min": 15, "temp_max": 25},
+      "water": {
+        "total_mm": 450,
+        "kc": {"initial": 0.5, "mid": 1.1, "end": 0.9}
+      },
+      "fertilizer": {"type": "NPK", "ratio": "15-15-15"}
+    },
+  
+    "wheat": {
+      "name": "قمح",
+      "soil": {"type": "clay", "ph_min": 6.0, "ph_max": 7.5},
+      "climate": {"temp_min": 10, "temp_max": 25},
+      "water": {
+        "total_mm": 400,
+        "kc": {"initial": 0.3, "mid": 1.15, "end": 0.7}
+      },
+      "fertilizer": {"type": "Nitrogen", "ratio": "Urea"}
+    }
+  }
