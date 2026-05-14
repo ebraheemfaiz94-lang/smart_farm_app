@@ -95,11 +95,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String getStatus(FarmProvider farm) {
-    if (farm.moisture < 25) return "🚨 جفاف خطير";
-    if (farm.moisture < 40) return "⚠️ تحتاج ري";
-    if (farm.salinity > 3) return "🚨 ملوحة خطيرة";
-    if (farm.salinity > 2) return "⚠️ ملوحة مرتفعة";
-    return "✅ ممتازة";
+    if (farm.moisture < 25) return "جفاف خطير";
+    if (farm.moisture < 40) return "تحتاج ري";
+    if (farm.salinity > 3) return "ملوحة خطيرة";
+    if (farm.salinity > 2) return "ملوحة مرتفعة";
+    return "ممتازة";
+  }
+
+  IconData getStatusIcon(FarmProvider farm) {
+    if (farm.moisture < 25 || farm.salinity > 3) return Icons.report_problem;
+    if (farm.moisture < 40 || farm.salinity > 2) return Icons.warning;
+    return Icons.check_circle;
   }
 
   Color getStatusColor(FarmProvider farm) {
@@ -129,23 +135,28 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
 
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: getStatusColor(farm),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Text("حالة المزرعة",
-                      style: TextStyle(color: Colors.white, fontSize: 18)),
-                  Spacer(),
-                  Text(getStatus(farm),
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold)),
-                ],
+            Semantics(
+              label: "حالة المزرعة الحالية: ${getStatus(farm)}",
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: getStatusColor(farm),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Icon(getStatusIcon(farm), color: Colors.white),
+                    SizedBox(width: 10),
+                    Text("حالة المزرعة",
+                        style: TextStyle(color: Colors.white, fontSize: 18)),
+                    Spacer(),
+                    Text(getStatus(farm),
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold)),
+                  ],
+                ),
               ),
             ),
 
@@ -301,10 +312,10 @@ class _HomeScreenState extends State<HomeScreen> {
       shrinkWrap: true,
       physics: NeverScrollableScrollPhysics(),
       children: [
-        sensorCard("رطوبة التربة", "${farm.moisture.toStringAsFixed(1)}%", Icons.water_drop),
-        sensorCard("الملوحة", farm.salinity.toStringAsFixed(2), Icons.science),
-        sensorCard("الحرارة", "${farm.temp.toStringAsFixed(1)}°C", Icons.thermostat),
-        sensorCard("تدفق الماء", "${waterFlow.toStringAsFixed(1)} L/m", Icons.speed),
+        sensorCard("رطوبة التربة", "${farm.moisture.toStringAsFixed(1)}%", Icons.water_drop, "نسبة المياه المتوفرة في التربة حالياً"),
+        sensorCard("الملوحة", farm.salinity.toStringAsFixed(2), Icons.science, "مستوى تركيز الأملاح في التربة (EC)"),
+        sensorCard("الحرارة", "${farm.temp.toStringAsFixed(1)}°C", Icons.thermostat, "درجة حرارة البيئة المحيطة بالمحصول"),
+        sensorCard("تدفق الماء", "${waterFlow.toStringAsFixed(1)} L/m", Icons.speed, "معدل تدفق المياه في نظام الري"),
       ],
     );
   }
@@ -330,22 +341,29 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget sensorCard(String title, String value, IconData icon) {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      elevation: 4,
-      margin: EdgeInsets.all(8),
-      child: Padding(
-        padding: EdgeInsets.all(12),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 40, color: Colors.green),
-            SizedBox(height: 10),
-            Text(title, style: TextStyle(fontWeight: FontWeight.bold)),
-            SizedBox(height: 5),
-            Text(value, style: TextStyle(fontSize: 18)),
-          ],
+  Widget sensorCard(String title, String value, IconData icon, String tooltip) {
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        label: "$title: $value",
+        hint: tooltip,
+        child: Card(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          elevation: 4,
+          margin: EdgeInsets.all(8),
+          child: Padding(
+            padding: EdgeInsets.all(12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 40, color: Colors.green),
+                SizedBox(height: 10),
+                Text(title, style: TextStyle(fontWeight: FontWeight.bold)),
+                SizedBox(height: 5),
+                Text(value, style: TextStyle(fontSize: 18)),
+              ],
+            ),
+          ),
         ),
       ),
     );
