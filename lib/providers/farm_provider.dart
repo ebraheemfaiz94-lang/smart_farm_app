@@ -73,6 +73,117 @@ class FarmProvider extends ChangeNotifier {
   }
 
   // ==============================
+  // ⚡ التحديث الموحد (Bolt Optimization)
+  // يقلل من عدد مرات إعادة بناء الواجهة (Rebuilds)
+  // ==============================
+  void updateBulk({
+    double? newMoisture,
+    double? newTemp,
+    double? newSalinity,
+    double? newHumidity,
+    double? newWind,
+    String? irrigation,
+    double? water,
+    String? pred,
+    String? aiPred,
+    String? next,
+    String? fert,
+    List<double>? weekly,
+    List<double>? hourly,
+    String source = "system",
+  }) {
+    bool changed = false;
+
+    // تحديث الحساسات
+    if (newMoisture != null) {
+      moisture = newMoisture;
+      // Bolt: Create new list reference to ensure Selector detects change
+      moistureHistory = List.from(moistureHistory)..add(newMoisture);
+      if (moistureHistory.length > 50) {
+        moistureHistory.removeAt(0);
+      }
+      changed = true;
+    }
+    if (newTemp != null) {
+      temp = newTemp;
+      changed = true;
+    }
+    if (newSalinity != null) {
+      salinity = newSalinity;
+      changed = true;
+    }
+    if (newHumidity != null) {
+      humidity = newHumidity;
+      changed = true;
+    }
+    if (newWind != null) {
+      wind = newWind;
+      changed = true;
+    }
+
+    // تحديث القرار
+    if (decisionSource != "orchestrator" || source == "orchestrator") {
+      if (irrigation != null) {
+        irrigationDecision = irrigation;
+        changed = true;
+      }
+      if (water != null) {
+        waterNeed = water;
+        changed = true;
+      }
+      if (pred != null) {
+        prediction = pred;
+        changed = true;
+      }
+      if (aiPred != null) {
+        aiPrediction = aiPred;
+        changed = true;
+      }
+      if (next != null) {
+        nextIrrigation = next;
+        changed = true;
+      }
+      if (fert != null) {
+        fertilizer = fert;
+        changed = true;
+      }
+      if (weekly != null) {
+        weeklyForecast = weekly;
+        changed = true;
+      }
+      if (hourly != null) {
+        hourlyForecast = hourly;
+        changed = true;
+      }
+      if (source != decisionSource) {
+        decisionSource = source;
+        changed = true;
+      }
+
+      if (changed && irrigation != null) {
+        // Bolt: Create new list reference to ensure Selector detects change
+        history = List.from(history)..add({
+          "time": DateTime.now().toString(),
+          "moisture": moisture,
+          "temp": temp,
+          "salinity": salinity,
+          "decision": irrigationDecision,
+          "water": waterNeed,
+          "source": source,
+        });
+
+        if (history.length > 100) {
+          history.removeAt(0);
+        }
+      }
+    }
+
+    if (changed) {
+      notifyListeners();
+    }
+  }
+
+  // ==============================
   // 🔄 تحديث الحساسات
   // ==============================
   void updateSensors({
@@ -82,19 +193,13 @@ class FarmProvider extends ChangeNotifier {
     double? newHumidity,
     double? newWind,
   }) {
-    moisture = newMoisture;
-    temp = newTemp;
-    salinity = newSalinity;
-
-    if (newHumidity != null) humidity = newHumidity;
-    if (newWind != null) wind = newWind;
-
-    moistureHistory.add(newMoisture);
-    if (moistureHistory.length > 50) {
-      moistureHistory.removeAt(0);
-    }
-
-    notifyListeners();
+    updateBulk(
+      newMoisture: newMoisture,
+      newTemp: newTemp,
+      newSalinity: newSalinity,
+      newHumidity: newHumidity,
+      newWind: newWind,
+    );
   }
 
   // ==============================
@@ -111,38 +216,17 @@ class FarmProvider extends ChangeNotifier {
     List<double>? hourly,
     String source = "system",
   }) {
-
-    // 🔥🔥🔥 منع التضارب (أهم سطر في المشروع كله)
-    if (decisionSource == "orchestrator" && source != "orchestrator") {
-      return;
-    }
-
-    if (irrigation != null) irrigationDecision = irrigation;
-    if (water != null) waterNeed = water;
-    if (pred != null) prediction = pred;
-    if (aiPred != null) aiPrediction = aiPred;
-    if (next != null) nextIrrigation = next;
-    if (fert != null) fertilizer = fert;
-    if (weekly != null) weeklyForecast = weekly;
-    if (hourly != null) hourlyForecast = hourly;
-
-    decisionSource = source;
-
-    history.add({
-      "time": DateTime.now().toString(),
-      "moisture": moisture,
-      "temp": temp,
-      "salinity": salinity,
-      "decision": irrigationDecision,
-      "water": waterNeed,
-      "source": source,
-    });
-
-    if (history.length > 100) {
-      history.removeAt(0);
-    }
-
-    notifyListeners();
+    updateBulk(
+      irrigation: irrigation,
+      water: water,
+      pred: pred,
+      aiPred: aiPred,
+      next: next,
+      fert: fert,
+      weekly: weekly,
+      hourly: hourly,
+      source: source,
+    );
   }
 
   // ==============================

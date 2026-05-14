@@ -85,17 +85,15 @@ class FarmOrchestrator {
       );
 
       // =========================
-      // 🔥 تحديث النظام (بدون تكرار بيانات)
+      // 🔥 تحديث النظام (Bolt Optimization)
+      // تحديث موحد يقلل Rebuilds من 2 إلى 1
       // =========================
-      farm.updateSensors(
-        newMoisture: farm.moisture, // فقط تحديث الطقس
+      farm.updateBulk(
+        newMoisture: farm.moisture,
         newTemp: temp,
         newSalinity: farm.salinity,
         newHumidity: humidity,
         newWind: wind,
-      );
-
-      farm.updateDecision(
         irrigation: decision,
         water: water,
         pred: prediction,
