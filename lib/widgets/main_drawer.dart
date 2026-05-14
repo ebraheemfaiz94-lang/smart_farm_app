@@ -53,41 +53,48 @@ class MainDrawer extends StatelessWidget {
           ),
 
           // 📱 الأساسية
-          item(context, "🏠 الرئيسية", HomeScreen()),
-          item(context, "🔔 الإشعارات", NotificationsScreen()),
-          item(context, "🌿 إدارة المحصول", CropScreen()),
-          item(context, "🏪 متجر القطع", StoreScreen()),
+          item(context, "الرئيسية", HomeScreen(), Icons.home, "الانتقال إلى الصفحة الرئيسية"),
+          item(context, "الإشعارات", NotificationsScreen(), Icons.notifications, "عرض الإشعارات"),
+          item(context, "إدارة المحصول", CropScreen(), Icons.grass, "إدارة المحاصيل والري"),
+          item(context, "متجر القطع", StoreScreen(), Icons.shopping_cart, "تسوق قطع المزرعة الذكية"),
 
           Divider(),
 
           // 🤖 الذكاء
-          item(context, "🤖 العيادة الذكية", AIScreen()),
-          item(context, "🧠 التحليلات الذكية", SmartDashboardScreen()), // 🔥 هنا الدمج
-          item(context, "📅 سجل البيانات", HistoryScreen()),
+          item(context, "العيادة الذكية", AIScreen(), Icons.psychology, "استشارة الذكاء الاصطناعي للمحاصيل"),
+          item(context, "التحليلات الذكية", SmartDashboardScreen(), Icons.analytics, "عرض تحليلات البيانات المتقدمة"),
+          item(context, "سجل البيانات", HistoryScreen(), Icons.history, "عرض سجل بيانات الحساسات"),
 
           Divider(),
 
           // ⚙️ المستخدم
-          item(context, "👤 الحساب", ProfileScreen()),
-          item(context, "⚙️ الإعدادات", SettingsScreen()),
-          item(context, "🛠 خدمة العملاء", SupportScreen()),
+          item(context, "الحساب", ProfileScreen(), Icons.person, "إدارة الملف الشخصي"),
+          item(context, "الإعدادات", SettingsScreen(), Icons.settings, "ضبط إعدادات التطبيق"),
+          item(context, "خدمة العملاء", SupportScreen(), Icons.support_agent, "التواصل مع الدعم الفني"),
         ],
       ),
     );
   }
 
   // 🔁 عنصر تنقل
-  Widget item(BuildContext context, String title, Widget page) {
-    return ListTile(
-      title: Text(title),
-      leading: Icon(Icons.circle, size: 10, color: Colors.green),
-      onTap: () {
-        Navigator.pop(context);
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => page),
-        );
-      },
+  Widget item(BuildContext context, String title, Widget page, IconData icon, String tooltip) {
+    return Semantics(
+      label: title,
+      hint: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: ListTile(
+          title: Text(title),
+          leading: Icon(icon, color: Colors.green),
+          onTap: () {
+            Navigator.pop(context);
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => page),
+            );
+          },
+        ),
+      ),
     );
   }
 }

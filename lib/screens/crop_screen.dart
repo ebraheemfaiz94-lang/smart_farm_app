@@ -28,6 +28,7 @@ class _CropScreenState extends State<CropScreen> {
   String soilTypeUser = "normal";
 
   bool isConfigured = false;
+  bool isProcessing = false;
 
   final controlRef = FirebaseDatabase.instance.ref("control");
   final sensorRef = FirebaseDatabase.instance.ref("farm");
@@ -85,6 +86,10 @@ class _CropScreenState extends State<CropScreen> {
   void calculateDecision() async {
 
     if (!isConfigured) return;
+
+    setState(() {
+      isProcessing = true;
+    });
 
     double moisture = AppData.moisture;
 
@@ -194,7 +199,17 @@ class _CropScreenState extends State<CropScreen> {
       irrigation = decision;
       waterNeed = water;
       weatherTemp = temp;
+      isProcessing = false;
     });
+
+    // إظهار رسالة نجاح بسيطة
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("تم تحديث قرارات النظام بنجاح"),
+        backgroundColor: Colors.green,
+        duration: Duration(seconds: 2),
+      ),
+    );
 
     await DataCollectionService.saveData(
       crop: selectedCrop,
@@ -275,12 +290,26 @@ class _CropScreenState extends State<CropScreen> {
 
             SizedBox(height: 10),
 
-            ElevatedButton(
-              onPressed: () {
-                isConfigured = true;
-                calculateDecision();
-              },
-              child: Text("تشغيل النظام"),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: isProcessing
+                    ? null
+                    : () {
+                        isConfigured = true;
+                        calculateDecision();
+                      },
+                child: isProcessing
+                    ? SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text("تشغيل النظام"),
+              ),
             ),
 
             SizedBox(height: 20),

@@ -257,20 +257,29 @@ class _AIScreenState extends State<AIScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              ElevatedButton.icon(
-                onPressed: pickAndAnalyzeImage,
-                icon: Icon(Icons.image),
-                label: Text("صورة"),
+              Tooltip(
+                message: "رفع صورة للمحصول لتشخيص الأمراض",
+                child: ElevatedButton.icon(
+                  onPressed: pickAndAnalyzeImage,
+                  icon: Icon(Icons.image),
+                  label: Text("صورة"),
+                ),
               ),
-              ElevatedButton.icon(
-                onPressed: testLocation,
-                icon: Icon(Icons.location_on),
-                label: Text("موقعي"),
+              Tooltip(
+                message: "تحديد الموقع الجغرافي الحالي",
+                child: ElevatedButton.icon(
+                  onPressed: testLocation,
+                  icon: Icon(Icons.location_on),
+                  label: Text("موقعي"),
+                ),
               ),
-              ElevatedButton.icon(
-                onPressed: getWeather,
-                icon: Icon(Icons.cloud),
-                label: Text("طقس"),
+              Tooltip(
+                message: "جلب بيانات الطقس الحالية للموقع",
+                child: ElevatedButton.icon(
+                  onPressed: getWeather,
+                  icon: Icon(Icons.cloud),
+                  label: Text("طقس"),
+                ),
               ),
             ],
           ),
@@ -289,9 +298,16 @@ class _AIScreenState extends State<AIScreen> {
                   ),
                 ),
                 SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: sendMessage,
-                  child: Icon(Icons.send),
+                Semantics(
+                  label: "إرسال السؤال",
+                  button: true,
+                  child: Tooltip(
+                    message: "إرسال السؤال إلى المساعد الذكي",
+                    child: ElevatedButton(
+                      onPressed: sendMessage,
+                      child: Icon(Icons.send),
+                    ),
+                  ),
                 )
               ],
             ),
