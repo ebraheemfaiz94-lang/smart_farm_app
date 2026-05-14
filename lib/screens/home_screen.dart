@@ -8,7 +8,6 @@ import '../widgets/main_drawer.dart';
 import '../services/weather_service.dart';
 import '../services/sensor_service.dart';
 import '../services/farm_orchestrator.dart';
-import '../services/ai_engine.dart'; // 🔥 إضافة
 import '../providers/farm_provider.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -94,24 +93,24 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  String getStatus(FarmProvider farm) {
-    if (farm.moisture < 25) return "جفاف خطير";
-    if (farm.moisture < 40) return "تحتاج ري";
-    if (farm.salinity > 3) return "ملوحة خطيرة";
-    if (farm.salinity > 2) return "ملوحة مرتفعة";
+  String getStatusFromData(_StatusData data) {
+    if (data.moisture < 25) return "جفاف خطير";
+    if (data.moisture < 40) return "تحتاج ري";
+    if (data.salinity > 3) return "ملوحة خطيرة";
+    if (data.salinity > 2) return "ملوحة مرتفعة";
     return "ممتازة";
   }
 
-  IconData getStatusIcon(FarmProvider farm) {
-    if (farm.moisture < 25 || farm.salinity > 3) return Icons.report_problem;
-    if (farm.moisture < 40 || farm.salinity > 2) return Icons.warning;
+  IconData getStatusIconFromData(_StatusData data) {
+    if (data.moisture < 25 || data.salinity > 3) return Icons.report_problem;
+    if (data.moisture < 40 || data.salinity > 2) return Icons.warning;
     return Icons.check_circle;
   }
 
-  Color getStatusColor(FarmProvider farm) {
-    if (farm.moisture < 25) return Colors.red;
-    if (farm.moisture < 40) return Colors.orange;
-    if (farm.salinity > 2) return Colors.purple;
+  Color getStatusColorFromData(_StatusData data) {
+    if (data.moisture < 25) return Colors.red;
+    if (data.moisture < 40) return Colors.orange;
+    if (data.salinity > 2) return Colors.purple;
     return Colors.green;
   }
 
@@ -123,9 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-
-    final farm = Provider.of<FarmProvider>(context);
-
+    // Bolt: Optimized with targeted rebuilds using Selector
     return Scaffold(
       appBar: AppBar(title: Text("🚀 Smart Farm Dashboard")),
       drawer: MainDrawer(),
@@ -134,61 +131,101 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
-            Semantics(
-              label: "حالة المزرعة الحالية: ${getStatus(farm)}",
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: getStatusColor(farm),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    Icon(getStatusIcon(farm), color: Colors.white),
-                    SizedBox(width: 10),
-                    Text("حالة المزرعة",
-                        style: TextStyle(color: Colors.white, fontSize: 18)),
-                    Spacer(),
-                    Text(getStatus(farm),
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold)),
-                  ],
-                ),
-              ),
+            Selector<FarmProvider, _StatusData>(
+              selector: (_, farm) => _StatusData(moisture: farm.moisture, salinity: farm.salinity),
+              builder: (context, data, _) {
+                final status = getStatusFromData(data);
+                return Semantics(
+                  label: "حالة المزرعة الحالية: $status",
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: getStatusColorFromData(data),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(getStatusIconFromData(data), color: Colors.white),
+                        SizedBox(width: 10),
+                        Text("حالة المزرعة",
+                            style: TextStyle(color: Colors.white, fontSize: 18)),
+                        Spacer(),
+                        Text(status,
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
 
             SizedBox(height: 20),
 
             sectionTitle("🌱 معلومات المزرعة"),
-            infoCard(farm),
+            Selector<FarmProvider, _FarmInfo>(
+              selector: (_, farm) => _FarmInfo(
+                crop: farm.crop,
+                stage: farm.stage,
+                area: farm.area,
+                irrigationType: farm.irrigationType,
+              ),
+              builder: (context, info, _) => infoCardFromData(info),
+            ),
 
             SizedBox(height: 20),
 
             sectionTitle("🧠 قرارات النظام"),
-            decisionCard(farm),
+            Selector<FarmProvider, _DecisionData>(
+              selector: (_, farm) => _DecisionData(
+                irrigationDecision: farm.irrigationDecision,
+                decisionSource: farm.decisionSource,
+                waterNeed: farm.waterNeed,
+                prediction: farm.prediction,
+                nextIrrigation: farm.nextIrrigation,
+                aiPrediction: farm.aiPrediction,
+                fertilizer: farm.fertilizer,
+              ),
+              builder: (context, decision, _) => decisionCardFromData(decision),
+            ),
 
             SizedBox(height: 20),
 
             sectionTitle("📊 بيانات الحساسات"),
-            sensorsGrid(farm),
+            Selector<FarmProvider, _SensorData>(
+              selector: (_, farm) => _SensorData(
+                moisture: farm.moisture,
+                salinity: farm.salinity,
+                temp: farm.temp,
+              ),
+              builder: (context, sensors, _) => sensorsGridFromData(sensors),
+            ),
 
             SizedBox(height: 20),
 
             sectionTitle("📈 تطور الرطوبة"),
-            chart(farm.moistureHistory),
+            Selector<FarmProvider, List<double>>(
+              selector: (_, farm) => farm.moistureHistory,
+              builder: (context, history, _) => chart(history),
+            ),
 
             SizedBox(height: 20),
 
             sectionTitle("🔮 توقع الأسبوع"),
-            chart(farm.weeklyForecast),
+            Selector<FarmProvider, List<double>>(
+              selector: (_, farm) => farm.weeklyForecast,
+              builder: (context, forecast, _) => chart(forecast),
+            ),
 
             // 🔥 الإضافة الجديدة فقط
             SizedBox(height: 20),
             sectionTitle("⏳ التوقع اللحظي"),
-            futurePrediction(farm),
+            Selector<FarmProvider, List<double>>(
+              selector: (_, farm) => farm.moistureHistory,
+              builder: (context, history, _) => futurePredictionFromHistory(history),
+            ),
           ],
         ),
       ),
@@ -196,22 +233,20 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ==============================
-  // 🔮 التوقع اللحظي
+  // 🔮 التوقع اللحظي (Bolt: Optimized logic)
   // ==============================
-  Widget futurePrediction(FarmProvider farm) {
-
-    if (farm.moistureHistory.isEmpty) {
+  Widget futurePredictionFromHistory(List<double> history) {
+    if (history.isEmpty) {
       return Text("لا توجد بيانات");
     }
 
-    List<double> future = [];
-    double current = farm.moistureHistory.last;
-
-    for (int i = 1; i <= 6; i++) {
-      current -= (1.5 + i * 0.5);
-      current = current.clamp(0, 100);
-      future.add(current);
-    }
+    // Bolt: Calculate future values once per rebuild
+    final double lastMoisture = history.last;
+    final List<double> future = List.generate(6, (i) {
+      int step = i + 1;
+      double drop = step * (3.0 + step * 0.5) / 2;
+      return (lastMoisture - drop).clamp(0, 100);
+    });
 
     return Container(
       padding: EdgeInsets.all(12),
@@ -221,7 +256,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Column(
         children: [
-
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(future.length, (i) {
@@ -240,13 +274,9 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             }),
           ),
-
           SizedBox(height: 10),
-
           Text(
-            future.last < 30
-                ? "⚠️ جفاف قريب"
-                : "✅ الوضع مستقر",
+            future.last < 30 ? "⚠️ جفاف قريب" : "✅ الوضع مستقر",
             style: TextStyle(fontWeight: FontWeight.bold),
           )
         ],
@@ -263,7 +293,7 @@ class _HomeScreenState extends State<HomeScreen> {
         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold));
   }
 
-  Widget infoCard(FarmProvider farm) {
+  Widget infoCardFromData(_FarmInfo info) {
     return Container(
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -273,16 +303,16 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("المحصول: ${farm.crop}"),
-          Text("المرحلة: ${farm.stage}"),
-          Text("المساحة: ${farm.area} م²"),
-          Text("نوع الري: ${farm.irrigationType}"),
+          Text("المحصول: ${info.crop}"),
+          Text("المرحلة: ${info.stage}"),
+          Text("المساحة: ${info.area} م²"),
+          Text("نوع الري: ${info.irrigationType}"),
         ],
       ),
     );
   }
 
-  Widget decisionCard(FarmProvider farm) {
+  Widget decisionCardFromData(_DecisionData decision) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(12),
@@ -293,28 +323,28 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("🚿 القرار: ${farm.irrigationDecision}", style: TextStyle(color: Colors.white)),
-          Text("📡 المصدر: ${farm.decisionSource}", style: TextStyle(color: Colors.white70)),
-          Text("💧 الاحتياج: ${farm.waterNeed.toStringAsFixed(2)} لتر", style: TextStyle(color: Colors.white)),
-          Text("🔮 التوقع: ${farm.prediction}", style: TextStyle(color: Colors.white)),
-          Text("⏱️ القادم: ${farm.nextIrrigation}", style: TextStyle(color: Colors.white)),
-          Text("🤖 AI: ${farm.aiPrediction}", style: TextStyle(color: Colors.white)),
-          Text("🌿 السماد: ${farm.fertilizer}", style: TextStyle(color: Colors.white)),
+          Text("🚿 القرار: ${decision.irrigationDecision}", style: TextStyle(color: Colors.white)),
+          Text("📡 المصدر: ${decision.decisionSource}", style: TextStyle(color: Colors.white70)),
+          Text("💧 الاحتياج: ${decision.waterNeed.toStringAsFixed(2)} لتر", style: TextStyle(color: Colors.white)),
+          Text("🔮 التوقع: ${decision.prediction}", style: TextStyle(color: Colors.white)),
+          Text("⏱️ القادم: ${decision.nextIrrigation}", style: TextStyle(color: Colors.white)),
+          Text("🤖 AI: ${decision.aiPrediction}", style: TextStyle(color: Colors.white)),
+          Text("🌿 السماد: ${decision.fertilizer}", style: TextStyle(color: Colors.white)),
         ],
       ),
     );
   }
 
-  Widget sensorsGrid(FarmProvider farm) {
+  Widget sensorsGridFromData(_SensorData sensors) {
     return GridView.count(
       crossAxisCount: 2,
       childAspectRatio: 1.2,
       shrinkWrap: true,
       physics: NeverScrollableScrollPhysics(),
       children: [
-        sensorCard("رطوبة التربة", "${farm.moisture.toStringAsFixed(1)}%", Icons.water_drop, "نسبة المياه المتوفرة في التربة حالياً"),
-        sensorCard("الملوحة", farm.salinity.toStringAsFixed(2), Icons.science, "مستوى تركيز الأملاح في التربة (EC)"),
-        sensorCard("الحرارة", "${farm.temp.toStringAsFixed(1)}°C", Icons.thermostat, "درجة حرارة البيئة المحيطة بالمحصول"),
+        sensorCard("رطوبة التربة", "${sensors.moisture.toStringAsFixed(1)}%", Icons.water_drop, "نسبة المياه المتوفرة في التربة حالياً"),
+        sensorCard("الملوحة", sensors.salinity.toStringAsFixed(2), Icons.science, "مستوى تركيز الأملاح في التربة (EC)"),
+        sensorCard("الحرارة", "${sensors.temp.toStringAsFixed(1)}°C", Icons.thermostat, "درجة حرارة البيئة المحيطة بالمحصول"),
         sensorCard("تدفق الماء", "${waterFlow.toStringAsFixed(1)} L/m", Icons.speed, "معدل تدفق المياه في نظام الري"),
       ],
     );
@@ -368,4 +398,104 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+}
+
+// Bolt: Optimization helpers for Selector
+
+class _StatusData {
+  final double moisture;
+  final double salinity;
+  _StatusData({required this.moisture, required this.salinity});
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is _StatusData && runtimeType == other.runtimeType && moisture == other.moisture && salinity == other.salinity;
+
+  @override
+  int get hashCode => moisture.hashCode ^ salinity.hashCode;
+}
+
+class _FarmInfo {
+  final String crop;
+  final String stage;
+  final double area;
+  final String irrigationType;
+  _FarmInfo({required this.crop, required this.stage, required this.area, required this.irrigationType});
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is _FarmInfo &&
+          runtimeType == other.runtimeType &&
+          crop == other.crop &&
+          stage == other.stage &&
+          area == other.area &&
+          irrigationType == other.irrigationType;
+
+  @override
+  int get hashCode => crop.hashCode ^ stage.hashCode ^ area.hashCode ^ irrigationType.hashCode;
+}
+
+class _DecisionData {
+  final String irrigationDecision;
+  final String decisionSource;
+  final double waterNeed;
+  final String prediction;
+  final String nextIrrigation;
+  final String aiPrediction;
+  final String fertilizer;
+
+  _DecisionData({
+    required this.irrigationDecision,
+    required this.decisionSource,
+    required this.waterNeed,
+    required this.prediction,
+    required this.nextIrrigation,
+    required this.aiPrediction,
+    required this.fertilizer,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is _DecisionData &&
+          runtimeType == other.runtimeType &&
+          irrigationDecision == other.irrigationDecision &&
+          decisionSource == other.decisionSource &&
+          waterNeed == other.waterNeed &&
+          prediction == other.prediction &&
+          nextIrrigation == other.nextIrrigation &&
+          aiPrediction == other.aiPrediction &&
+          fertilizer == other.fertilizer;
+
+  @override
+  int get hashCode =>
+      irrigationDecision.hashCode ^
+      decisionSource.hashCode ^
+      waterNeed.hashCode ^
+      prediction.hashCode ^
+      nextIrrigation.hashCode ^
+      aiPrediction.hashCode ^
+      fertilizer.hashCode;
+}
+
+class _SensorData {
+  final double moisture;
+  final double salinity;
+  final double temp;
+
+  _SensorData({required this.moisture, required this.salinity, required this.temp});
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is _SensorData &&
+          runtimeType == other.runtimeType &&
+          moisture == other.moisture &&
+          salinity == other.salinity &&
+          temp == other.temp;
+
+  @override
+  int get hashCode => moisture.hashCode ^ salinity.hashCode ^ temp.hashCode;
 }
