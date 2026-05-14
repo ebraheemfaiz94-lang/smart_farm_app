@@ -1,18 +1,29 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../utils/api_config.dart';
 
 class SensorService {
-
   static Future<Map<String, dynamic>> getSensors() async {
+    try {
+      final url = Uri.parse("${ApiConfig.sensorBaseUrl}/sensors");
 
-    final url = Uri.parse("http://10.0.2.2:8002/sensors");
+      final response = await http.get(
+        url,
+        headers: ApiConfig.authHeaders,
+      );
 
-    final response = await http.get(url);
-
-    if (response.statusCode == 200) {
-      return json.decode(response.body);
-    } else {
-      throw Exception("Failed to load sensor data");
+      if (ApiConfig.isResponseValid(response.statusCode)) {
+        return json.decode(response.body);
+      } else {
+        // Security: Log minimal info, don't leak server details
+        throw Exception("Failed to load sensor data: ${response.statusCode}");
+      }
+    } catch (e) {
+      // Security: Handle connection errors gracefully without leaking stack traces
+      return {
+        "error": true,
+        "message": "⚠️ فشل في جلب بيانات المستشعرات",
+      };
     }
   }
 }

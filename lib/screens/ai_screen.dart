@@ -57,8 +57,10 @@ class _AIScreenState extends State<AIScreen> {
     String prediction =
         predicted < 35 ? "⚠️ جفاف قادم" : "✅ مستقر";
 
-    String next =
-        AIEngine.predictNextIrrigation(farm.moisture);
+    String next = AIEngine.predictNextIrrigation(
+      moisture: farm.moisture,
+      predicted: predicted,
+    );
 
     // ❌❌❌ تم حذف updateDecision (مهم جداً)
     // AI ما يتحكم في النظام
