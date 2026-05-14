@@ -41,51 +41,56 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBDCSYUwsAAhsS8NqT5ZHkFvDfMugDFLQE',
+    apiKey: String.fromEnvironment('FIREBASE_WEB_API_KEY'),
     appId: '1:832076940151:web:8ff473ba1d2e9cd839d772',
     messagingSenderId: '832076940151',
     projectId: 'smart-farm-ad2e0',
     authDomain: 'smart-farm-ad2e0.firebaseapp.com',
-    databaseURL: 'https://smart-farm-ad2e0-default-rtdb.europe-west1.firebasedatabase.app',
+    databaseURL:
+        'https://smart-farm-ad2e0-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'smart-farm-ad2e0.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCKuwGIgGYQv2E3qahLRycvwE25th_vzt4',
+    apiKey: String.fromEnvironment('FIREBASE_ANDROID_API_KEY'),
     appId: '1:832076940151:android:58aa52da128e3e9939d772',
     messagingSenderId: '832076940151',
     projectId: 'smart-farm-ad2e0',
-    databaseURL: 'https://smart-farm-ad2e0-default-rtdb.europe-west1.firebasedatabase.app',
+    databaseURL:
+        'https://smart-farm-ad2e0-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'smart-farm-ad2e0.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCevhLj--573o6SmJ87SGjAcx7_7DADjX4',
+    apiKey: String.fromEnvironment('FIREBASE_IOS_API_KEY'),
     appId: '1:832076940151:ios:197c96d76721398839d772',
     messagingSenderId: '832076940151',
     projectId: 'smart-farm-ad2e0',
-    databaseURL: 'https://smart-farm-ad2e0-default-rtdb.europe-west1.firebasedatabase.app',
+    databaseURL:
+        'https://smart-farm-ad2e0-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'smart-farm-ad2e0.firebasestorage.app',
     iosBundleId: 'com.example.farmApp',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyCevhLj--573o6SmJ87SGjAcx7_7DADjX4',
+    apiKey: String.fromEnvironment('FIREBASE_MACOS_API_KEY'),
     appId: '1:832076940151:ios:197c96d76721398839d772',
     messagingSenderId: '832076940151',
     projectId: 'smart-farm-ad2e0',
-    databaseURL: 'https://smart-farm-ad2e0-default-rtdb.europe-west1.firebasedatabase.app',
+    databaseURL:
+        'https://smart-farm-ad2e0-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'smart-farm-ad2e0.firebasestorage.app',
     iosBundleId: 'com.example.farmApp',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBDCSYUwsAAhsS8NqT5ZHkFvDfMugDFLQE',
+    apiKey: String.fromEnvironment('FIREBASE_WINDOWS_API_KEY'),
     appId: '1:832076940151:web:cfdc73bc29402d9739d772',
     messagingSenderId: '832076940151',
     projectId: 'smart-farm-ad2e0',
     authDomain: 'smart-farm-ad2e0.firebaseapp.com',
-    databaseURL: 'https://smart-farm-ad2e0-default-rtdb.europe-west1.firebasedatabase.app',
+    databaseURL:
+        'https://smart-farm-ad2e0-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'smart-farm-ad2e0.firebasestorage.app',
   );
 }

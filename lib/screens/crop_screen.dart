@@ -129,7 +129,10 @@ class _CropScreenState extends State<CropScreen> {
 
     prediction = predicted < 35 ? "⚠️ جفاف قادم" : "✅ مستقر";
 
-    nextIrrigation = AIEngine.predictNextIrrigation(moisture);
+    nextIrrigation = AIEngine.predictNextIrrigation(
+      moisture: moisture,
+      predicted: predicted,
+    );
 
     aiPrediction = aiDecision;
 

@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../utils/api_config.dart';
 
 class AIEngine {
 
@@ -120,11 +121,11 @@ class AIEngine {
     required double temp,
   }) async {
     try {
-      final url = Uri.parse("http://127.0.0.1:8001/predict");
+      final url = Uri.parse(ApiConfig.aiPredictUrl);
 
       final response = await http.post(
         url,
-        headers: {"Content-Type": "application/json"},
+        headers: ApiConfig.authHeaders,
         body: jsonEncode({
           "N": 90,
           "P": 40,
@@ -136,9 +137,9 @@ class AIEngine {
         }),
       );
 
-      if (response.statusCode == 200) {
+      if (ApiConfig.isResponseValid(response.statusCode)) {
         final data = jsonDecode(response.body);
-        return data["prediction"];
+        return data["prediction"] ?? "غير معروف";
       } else {
         return "خطأ في السيرفر";
       }

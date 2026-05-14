@@ -44,6 +44,7 @@ class HybridAIService {
       moisture: moisture,
       predicted: predicted,
       temp: temp,
+      history: history,
     );
 
     // =========================

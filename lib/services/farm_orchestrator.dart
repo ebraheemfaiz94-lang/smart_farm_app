@@ -79,7 +79,10 @@ class FarmOrchestrator {
       String prediction =
           predicted < 35 ? "⚠️ جفاف قادم" : "✅ مستقر";
 
-      String next = AIEngine.predictNextIrrigation(farm.moisture);
+      String next = AIEngine.predictNextIrrigation(
+        moisture: farm.moisture,
+        predicted: predicted,
+      );
 
       // =========================
       // 🔥 تحديث النظام (بدون تكرار بيانات)
