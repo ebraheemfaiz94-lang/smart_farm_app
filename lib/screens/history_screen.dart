@@ -20,9 +20,6 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    final farm = Provider.of<FarmProvider>(context);
-
     return Scaffold(
       appBar: AppBar(
         title: Text("📅 سجل البيانات"),
@@ -30,14 +27,17 @@ class HistoryScreen extends StatelessWidget {
       ),
       drawer: MainDrawer(),
 
-      body: farm.history.isEmpty
+      body: Selector<FarmProvider, List<Map<String, dynamic>>>(
+        selector: (_, farm) => farm.history,
+        builder: (context, history, _) {
+          return history.isEmpty
           ? Center(child: Text("لا توجد بيانات بعد"))
           : ListView.builder(
               padding: EdgeInsets.all(12),
-              itemCount: farm.history.length,
+              itemCount: history.length,
               itemBuilder: (context, index) {
-
-                final item = farm.history[index];
+                // Bolt: Index-based reverse access to avoid O(N) .reversed.toList()
+                final item = history[history.length - 1 - index];
 
                 double moisture = item["moisture"];
                 double salinity = item["salinity"];
@@ -83,7 +83,9 @@ class HistoryScreen extends StatelessWidget {
                   ),
                 );
               },
-            ),
+            );
+        },
+      ),
     );
   }
 }
