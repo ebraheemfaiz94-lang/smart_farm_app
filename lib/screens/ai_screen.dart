@@ -22,11 +22,32 @@ class AIScreen extends StatefulWidget {
 class _AIScreenState extends State<AIScreen> {
 
   final TextEditingController controller = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   List<Map<String, String>> messages = [];
   final ImagePicker picker = ImagePicker();
 
+  bool _isSending = false;
+
   double? currentLat;
   double? currentLon;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
 
   // ==============================
   // 🧠 AI (استشارة فقط - بدون تحكم)
@@ -50,7 +71,6 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
-    double water = result["water"];
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
 
@@ -66,7 +86,7 @@ class _AIScreenState extends State<AIScreen> {
     // AI ما يتحكم في النظام
 
     return
-        "🤖 AI Analysis:\n\n"
+        "🤖 تحليل الذكاء الاصطناعي:\n\n"
         "🌱 ${farm.crop}\n"
         "📊 ${farm.stage}\n\n"
         "💧 الرطوبة: ${farm.moisture.toStringAsFixed(1)}\n"
@@ -143,25 +163,32 @@ class _AIScreenState extends State<AIScreen> {
   // ==============================
   void sendMessage() async {
     String text = controller.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty || _isSending) return;
 
-    messages.add({"sender": "user", "text": text});
+    setState(() {
+      _isSending = true;
+      messages.add({"sender": "user", "text": text});
+      messages.add({"sender": "bot", "text": "⏳ AI يفكر..."});
+    });
     controller.clear();
-
-    messages.add({"sender": "bot", "text": "⏳ AI يفكر..."});
-    setState(() {});
+    _scrollToBottom();
 
     try {
       String reply = await askAI(text);
 
-      messages.removeLast();
-      messages.add({"sender": "bot", "text": reply});
-      setState(() {});
-
+      setState(() {
+        messages.removeLast();
+        messages.add({"sender": "bot", "text": reply});
+        _isSending = false;
+      });
+      _scrollToBottom();
     } catch (e) {
-      messages.removeLast();
-      messages.add({"sender": "bot", "text": "❌ خطأ"});
-      setState(() {});
+      setState(() {
+        messages.removeLast();
+        messages.add({"sender": "bot", "text": "❌ خطأ"});
+        _isSending = false;
+      });
+      _scrollToBottom();
     }
   }
 
@@ -169,13 +196,18 @@ class _AIScreenState extends State<AIScreen> {
   // 🌿 تحليل صورة
   // ==============================
   Future<void> pickAndAnalyzeImage() async {
+    if (_isSending) return;
+
     try {
       final XFile? picked = await picker.pickImage(source: ImageSource.gallery);
       if (picked == null) return;
 
-      messages.add({"sender": "user", "text": "📸 تم رفع صورة"});
-      messages.add({"sender": "bot", "text": "⏳ تحليل..."});
-      setState(() {});
+      setState(() {
+        _isSending = true;
+        messages.add({"sender": "user", "text": "📸 تم رفع صورة"});
+        messages.add({"sender": "bot", "text": "⏳ تحليل..."});
+      });
+      _scrollToBottom();
 
       List<int> bytes = kIsWeb
           ? await picked.readAsBytes()
@@ -195,17 +227,23 @@ class _AIScreenState extends State<AIScreen> {
         newIrrigation: farm.irrigationType,
       );
 
-      messages.removeLast();
-      messages.add({
-        "sender": "bot",
-        "text":
-            "🌱 ${result["plant"]}\n🦠 ${result["disease"]}\n💊 ${result["treatment"]}"
+      setState(() {
+        messages.removeLast();
+        messages.add({
+          "sender": "bot",
+          "text":
+              "🌱 ${result["plant"]}\n🦠 ${result["disease"]}\n💊 ${result["treatment"]}"
+        });
+        _isSending = false;
       });
-
-      setState(() {});
+      _scrollToBottom();
     } catch (e) {
-      messages.add({"sender": "bot", "text": "❌ فشل"});
-      setState(() {});
+      setState(() {
+        messages.removeLast();
+        messages.add({"sender": "bot", "text": "❌ فشل"});
+        _isSending = false;
+      });
+      _scrollToBottom();
     }
   }
 
@@ -232,6 +270,7 @@ class _AIScreenState extends State<AIScreen> {
 
           Expanded(
             child: ListView.builder(
+              controller: _scrollController,
               padding: EdgeInsets.all(10),
               itemCount: messages.length,
               itemBuilder: (context, index) {
@@ -306,8 +345,17 @@ class _AIScreenState extends State<AIScreen> {
                   child: Tooltip(
                     message: "إرسال السؤال إلى المساعد الذكي",
                     child: ElevatedButton(
-                      onPressed: sendMessage,
-                      child: Icon(Icons.send),
+                      onPressed: _isSending ? null : sendMessage,
+                      child: _isSending
+                          ? SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Icon(Icons.send),
                     ),
                   ),
                 )
