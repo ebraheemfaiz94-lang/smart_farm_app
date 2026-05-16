@@ -10,7 +10,7 @@ class SensorService {
       final response = await http.get(
         url,
         headers: ApiConfig.authHeaders,
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         return json.decode(response.body);
@@ -22,7 +22,7 @@ class SensorService {
       // Security: Handle connection errors gracefully without leaking stack traces
       return {
         "error": true,
-        "message": "⚠️ فشل في جلب بيانات المستشعرات",
+        "message": "⚠️ فشل في جلب بيانات المستشعرات أو انتهت المهلة",
       };
     }
   }

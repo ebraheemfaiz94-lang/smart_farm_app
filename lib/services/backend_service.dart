@@ -19,7 +19,7 @@ class BackendService {
           "moisture": moisture,
           "temp": temp,
         }),
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         return jsonDecode(response.body);
@@ -27,7 +27,7 @@ class BackendService {
         return {"error": "Server returned ${response.statusCode}"};
       }
     } catch (e) {
-      return {"error": "Connection failed"};
+      return {"error": "Connection failed or timeout"};
     }
   }
 }
