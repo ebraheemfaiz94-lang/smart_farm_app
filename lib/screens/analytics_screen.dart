@@ -8,119 +8,52 @@ import '../providers/farm_provider.dart';
 class AnalyticsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-
-    final farm = Provider.of<FarmProvider>(context);
-
-    // =========================
-    // 💧 إجمالي الماء
-    // =========================
-    double totalWater = farm.history.fold(
-      0,
-      (sum, item) => sum + (item["water"] ?? 0),
-    );
-
-    // =========================
-    // 📊 متوسط الرطوبة
-    // =========================
-    double avgMoisture = farm.moistureHistory.isNotEmpty
-        ? farm.moistureHistory.reduce((a, b) => a + b) /
-            farm.moistureHistory.length
-        : 0;
-
-    // =========================
-    // ⚙️ كفاءة الري (ذكية)
-    // =========================
-    double efficiency;
-
-    if (avgMoisture >= 50 && avgMoisture <= 70) {
-      efficiency = 90;
-    } else if (avgMoisture >= 40 && avgMoisture < 50) {
-      efficiency = 75;
-    } else {
-      efficiency = 60;
-    }
-
-    // =========================
-    // 🌱 الأداء
-    // =========================
-    String performance;
-    if (avgMoisture < 40) {
-      performance = "⚠️ ضعيف";
-    } else if (avgMoisture < 60) {
-      performance = "🟡 متوسط";
-    } else {
-      performance = "🟢 ممتاز";
-    }
-
-    // =========================
-    // 📈 الاتجاه
-    // =========================
-    String trend = "—";
-    if (farm.moistureHistory.length >= 2) {
-      double last = farm.moistureHistory.last;
-      double prev = farm.moistureHistory[farm.moistureHistory.length - 2];
-
-      if (last > prev) trend = "📈 يتحسن";
-      else if (last < prev) trend = "📉 يتدهور";
-      else trend = "➖ ثابت";
-    }
-
-    // =========================
-    // 🤖 Insight (🔥 أهم شيء)
-    // =========================
-    String insight;
-
-    if (avgMoisture < 40) {
-      insight = "🚨 التربة جافة باستمرار، راجع نظام الري";
-    } else if (avgMoisture > 75) {
-      insight = "⚠️ الري زائد، قد يسبب مشاكل جذور";
-    } else if (trend.contains("📉")) {
-      insight = "📉 الرطوبة تنخفض، قد تحتاج تعديل الري";
-    } else {
-      insight = "✅ النظام يعمل بكفاءة ممتازة";
-    }
-
+    // Bolt: Optimized with targeted rebuilds using Selector and pre-calculated data models
     return Scaffold(
       appBar: AppBar(
         title: Text("📊 التحليلات الذكية"),
         centerTitle: true,
       ),
       drawer: MainDrawer(),
-
       body: SingleChildScrollView(
         padding: EdgeInsets.all(12),
         child: Column(
           children: [
-
             // =========================
-            // 🔥 KPIs
+            // 🔥 KPIs & Insight
             // =========================
-            Row(
-              children: [
-                expandedCard("💧 الماء", "${totalWater.toStringAsFixed(1)} L"),
-                expandedCard("📊 الرطوبة", "${avgMoisture.toStringAsFixed(1)}%"),
-              ],
-            ),
-
-            Row(
-              children: [
-                expandedCard("⚙️ الكفاءة", "$efficiency%"),
-                expandedCard("📈 الاتجاه", trend),
-              ],
-            ),
-
-            SizedBox(height: 20),
-
-            // =========================
-            // 🤖 Insight
-            // =========================
-            Card(
-              color: Colors.blue.shade50,
-              child: ListTile(
-                leading: Icon(Icons.psychology, color: Colors.blue),
-                title: Text("تحليل ذكي"),
-                subtitle: Text(insight),
+            Selector<FarmProvider, _AnalyticsData>(
+              selector: (_, farm) => _AnalyticsData(
+                history: farm.history,
+                moistureHistory: farm.moistureHistory,
               ),
+              builder: (context, data, _) {
+                return Column(
+                  children: [
+                    Row(
+                      children: [
+                        expandedCard("💧 الماء", "${data.totalWater.toStringAsFixed(1)} L"),
+                        expandedCard("📊 الرطوبة", "${data.avgMoisture.toStringAsFixed(1)}%"),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        expandedCard("⚙️ الكفاءة", "${data.efficiency}%"),
+                        expandedCard("📈 الاتجاه", data.trend),
+                      ],
+                    ),
+                    SizedBox(height: 20),
+                    Card(
+                      color: Colors.blue.shade50,
+                      child: ListTile(
+                        leading: Icon(Icons.psychology, color: Colors.blue),
+                        title: Text("تحليل ذكي"),
+                        subtitle: Text(data.insight),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
 
             SizedBox(height: 20),
@@ -129,24 +62,28 @@ class AnalyticsScreen extends StatelessWidget {
             // 📈 الرطوبة
             // =========================
             title("📈 تحليل الرطوبة"),
-
-            Container(
-              height: 200,
-              child: LineChart(
-                LineChartData(
-                  minY: 0,
-                  maxY: 100,
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: List.generate(
-                        farm.moistureHistory.length,
-                        (i) => FlSpot(i.toDouble(), farm.moistureHistory[i]),
-                      ),
-                      isCurved: true,
-                    )
-                  ],
-                ),
-              ),
+            Selector<FarmProvider, List<double>>(
+              selector: (_, farm) => farm.moistureHistory,
+              builder: (context, moistureHistory, _) {
+                return Container(
+                  height: 200,
+                  child: LineChart(
+                    LineChartData(
+                      minY: 0,
+                      maxY: 100,
+                      lineBarsData: [
+                        LineChartBarData(
+                          spots: List.generate(
+                            moistureHistory.length,
+                            (i) => FlSpot(i.toDouble(), moistureHistory[i]),
+                          ),
+                          isCurved: true,
+                        )
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
 
             SizedBox(height: 20),
@@ -155,22 +92,26 @@ class AnalyticsScreen extends StatelessWidget {
             // 🔮 التوقع
             // =========================
             title("🔮 التوقع الأسبوعي"),
-
-            Container(
-              height: 200,
-              child: LineChart(
-                LineChartData(
-                  lineBarsData: [
-                    LineChartBarData(
-                      spots: List.generate(
-                        farm.weeklyForecast.length,
-                        (i) => FlSpot(i.toDouble(), farm.weeklyForecast[i]),
-                      ),
-                      isCurved: true,
-                    )
-                  ],
-                ),
-              ),
+            Selector<FarmProvider, List<double>>(
+              selector: (_, farm) => farm.weeklyForecast,
+              builder: (context, weeklyForecast, _) {
+                return Container(
+                  height: 200,
+                  child: LineChart(
+                    LineChartData(
+                      lineBarsData: [
+                        LineChartBarData(
+                          spots: List.generate(
+                            weeklyForecast.length,
+                            (i) => FlSpot(i.toDouble(), weeklyForecast[i]),
+                          ),
+                          isCurved: true,
+                        )
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
 
             SizedBox(height: 20),
@@ -179,12 +120,24 @@ class AnalyticsScreen extends StatelessWidget {
             // 📋 معلومات
             // =========================
             title("📋 معلومات عامة"),
-
-            infoCard("🌱 المحصول", farm.crop),
-            infoCard("📊 المرحلة", farm.stage),
-            infoCard("📐 المساحة", "${farm.area} م²"),
-            infoCard("🌱 حالة التربة", performance),
-
+            Selector<FarmProvider, _GeneralInfo>(
+              selector: (_, farm) => _GeneralInfo(
+                crop: farm.crop,
+                stage: farm.stage,
+                area: farm.area,
+                moistureHistory: farm.moistureHistory,
+              ),
+              builder: (context, info, _) {
+                return Column(
+                  children: [
+                    infoCard("🌱 المحصول", info.crop),
+                    infoCard("📊 المرحلة", info.stage),
+                    infoCard("📐 المساحة", "${info.area} م²"),
+                    infoCard("🌱 حالة التربة", info.performance),
+                  ],
+                );
+              },
+            ),
           ],
         ),
       ),
@@ -246,4 +199,107 @@ class AnalyticsScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+// Bolt: Data containers for Selector to keep build method clean and optimized
+
+class _AnalyticsData {
+  final double totalWater;
+  final double avgMoisture;
+  final double efficiency;
+  final String trend;
+  final String insight;
+
+  _AnalyticsData({
+    required List<Map<String, dynamic>> history,
+    required List<double> moistureHistory,
+  })  : totalWater = history.fold(0.0, (sum, item) => sum + (item["water"] ?? 0)),
+        avgMoisture = moistureHistory.isNotEmpty
+            ? moistureHistory.reduce((a, b) => a + b) / moistureHistory.length
+            : 0,
+        efficiency = _calcEfficiency(moistureHistory),
+        trend = _calcTrend(moistureHistory),
+        insight = _calcInsight(moistureHistory);
+
+  static double _calcEfficiency(List<double> moistureHistory) {
+    if (moistureHistory.isEmpty) return 0;
+    double avg = moistureHistory.reduce((a, b) => a + b) / moistureHistory.length;
+    if (avg >= 50 && avg <= 70) return 90;
+    if (avg >= 40 && avg < 50) return 75;
+    return 60;
+  }
+
+  static String _calcTrend(List<double> moistureHistory) {
+    if (moistureHistory.length < 2) return "—";
+    double last = moistureHistory.last;
+    double prev = moistureHistory[moistureHistory.length - 2];
+    if (last > prev) return "📈 يتحسن";
+    if (last < prev) return "📉 يتدهور";
+    return "➖ ثابت";
+  }
+
+  static String _calcInsight(List<double> moistureHistory) {
+    if (moistureHistory.isEmpty) return "✅ النظام مستقر";
+    double avg = moistureHistory.reduce((a, b) => a + b) / moistureHistory.length;
+    String trend = _calcTrend(moistureHistory);
+
+    if (avg < 40) return "🚨 التربة جافة باستمرار، راجع نظام الري";
+    if (avg > 75) return "⚠️ الري زائد، قد يسبب مشاكل جذور";
+    if (trend.contains("📉")) return "📉 الرطوبة تنخفض، قد تحتاج تعديل الري";
+    return "✅ النظام يعمل بكفاءة ممتازة";
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is _AnalyticsData &&
+          runtimeType == other.runtimeType &&
+          totalWater == other.totalWater &&
+          avgMoisture == other.avgMoisture &&
+          efficiency == other.efficiency &&
+          trend == other.trend &&
+          insight == other.insight;
+
+  @override
+  int get hashCode =>
+      totalWater.hashCode ^
+      avgMoisture.hashCode ^
+      efficiency.hashCode ^
+      trend.hashCode ^
+      insight.hashCode;
+}
+
+class _GeneralInfo {
+  final String crop;
+  final String stage;
+  final double area;
+  final String performance;
+
+  _GeneralInfo({
+    required this.crop,
+    required this.stage,
+    required this.area,
+    required List<double> moistureHistory,
+  }) : performance = _calcPerformance(moistureHistory);
+
+  static String _calcPerformance(List<double> moistureHistory) {
+    if (moistureHistory.isEmpty) return "—";
+    double avg = moistureHistory.reduce((a, b) => a + b) / moistureHistory.length;
+    if (avg < 40) return "⚠️ ضعيف";
+    if (avg < 60) return "🟡 متوسط";
+    return "🟢 ممتاز";
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is _GeneralInfo &&
+          runtimeType == other.runtimeType &&
+          crop == other.crop &&
+          stage == other.stage &&
+          area == other.area &&
+          performance == other.performance;
+
+  @override
+  int get hashCode => crop.hashCode ^ stage.hashCode ^ area.hashCode ^ performance.hashCode;
 }
