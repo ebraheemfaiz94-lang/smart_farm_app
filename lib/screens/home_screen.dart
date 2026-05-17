@@ -124,8 +124,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     // Bolt: Optimized with targeted rebuilds using Selector
     return Scaffold(
-      appBar: AppBar(title: Text("🚀 Smart Farm Dashboard")),
-      drawer: MainDrawer(),
+      appBar: AppBar(title: const Text("🚀 Smart Farm Dashboard")),
+      drawer: const MainDrawer(),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(12),
         child: Column(
@@ -139,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   label: "حالة المزرعة الحالية: $status",
                   child: Container(
                     width: double.infinity,
-                    padding: EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: getStatusColorFromData(data),
                       borderRadius: BorderRadius.circular(12),
@@ -147,12 +147,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Row(
                       children: [
                         Icon(getStatusIconFromData(data), color: Colors.white),
-                        SizedBox(width: 10),
-                        Text("حالة المزرعة",
+                        const SizedBox(width: 10),
+                        const Text("حالة المزرعة",
                             style: TextStyle(color: Colors.white, fontSize: 18)),
-                        Spacer(),
+                        const Spacer(),
                         Text(status,
-                            style: TextStyle(
+                            style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold)),
                       ],
@@ -162,7 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
               },
             ),
 
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
 
             sectionTitle("🌱 معلومات المزرعة"),
             Selector<FarmProvider, _FarmInfo>(
@@ -175,7 +175,7 @@ class _HomeScreenState extends State<HomeScreen> {
               builder: (context, info, _) => infoCardFromData(info),
             ),
 
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
 
             sectionTitle("🧠 قرارات النظام"),
             Selector<FarmProvider, _DecisionData>(
