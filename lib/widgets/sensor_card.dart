@@ -5,17 +5,22 @@ class SensorCard extends StatelessWidget {
   final String value;
   final String unit;
 
-  SensorCard({required this.title, required this.value, required this.unit});
+  const SensorCard({
+    Key? key,
+    required this.title,
+    required this.value,
+    required this.unit,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: EdgeInsets.symmetric(vertical: 5),
+      margin: const EdgeInsets.symmetric(vertical: 5),
       child: ListTile(
         title: Text(title),
         trailing: Text(
           "$value $unit",
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
     );

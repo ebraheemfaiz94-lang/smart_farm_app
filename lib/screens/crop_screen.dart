@@ -229,7 +229,7 @@ class _CropScreenState extends State<CropScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text("🚀 Smart AI Farm")),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(16),
         child: Column(

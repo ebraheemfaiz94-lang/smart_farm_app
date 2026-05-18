@@ -13,6 +13,8 @@ import '../screens/settings_screen.dart';
 import '../screens/support_screen.dart';
 
 class MainDrawer extends StatelessWidget {
+  const MainDrawer({Key? key}) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
     return Drawer(
@@ -29,7 +31,7 @@ class MainDrawer extends StatelessWidget {
                 end: Alignment.bottomRight,
               ),
             ),
-            child: Column(
+            child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -58,14 +60,14 @@ class MainDrawer extends StatelessWidget {
           item(context, "إدارة المحصول", CropScreen(), Icons.grass, "إدارة المحاصيل والري"),
           item(context, "متجر القطع", StoreScreen(), Icons.shopping_cart, "تسوق قطع المزرعة الذكية"),
 
-          Divider(),
+          const Divider(),
 
           // 🤖 الذكاء
           item(context, "العيادة الذكية", AIScreen(), Icons.psychology, "استشارة الذكاء الاصطناعي للمحاصيل"),
           item(context, "التحليلات الذكية", SmartDashboardScreen(), Icons.analytics, "عرض تحليلات البيانات المتقدمة"),
-          item(context, "سجل البيانات", HistoryScreen(), Icons.history, "عرض سجل بيانات الحساسات"),
+          item(context, "سجل البيانات", const HistoryScreen(), Icons.history, "عرض سجل بيانات الحساسات"),
 
-          Divider(),
+          const Divider(),
 
           // ⚙️ المستخدم
           item(context, "الحساب", ProfileScreen(), Icons.person, "إدارة الملف الشخصي"),
