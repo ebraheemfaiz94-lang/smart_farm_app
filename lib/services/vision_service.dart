@@ -5,6 +5,12 @@ import '../utils/api_config.dart';
 class VisionService {
   static Future<String> analyzeImage(File image) async {
     try {
+      // Security: Validate file size before upload (DoS protection)
+      final int size = await image.length();
+      if (size > ApiConfig.maxUploadSize) {
+        return "❌ حجم الملف كبير جداً (الأقصى 5 ميجا)";
+      }
+
       var request = http.MultipartRequest(
         'POST',
         Uri.parse("${ApiConfig.visionBaseUrl}/analyze"),
@@ -17,7 +23,7 @@ class VisionService {
         await http.MultipartFile.fromPath('file', image.path),
       );
 
-      var response = await request.send();
+      var response = await request.send().timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         final res = await response.stream.bytesToString();
