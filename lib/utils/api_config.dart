@@ -42,4 +42,7 @@ class ApiConfig {
   static bool isResponseValid(int statusCode) {
     return statusCode >= 200 && statusCode < 300;
   }
+
+  // Bolt: Standardized timeout to prevent hanging requests
+  static const Duration requestTimeout = Duration(seconds: 30);
 }
