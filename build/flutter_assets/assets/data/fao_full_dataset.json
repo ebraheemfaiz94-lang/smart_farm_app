@@ -1,0 +1,342 @@
+{
+  "tomato": {
+    "temperature": {
+      "min": null,
+      "max": null
+    },
+    "ph": {
+      "min": 5.0,
+      "max": 7.0
+    },
+    "kc": {
+      "initial": 0.6,
+      "mid": 1.15,
+      "end": 0.8
+    },
+    "fertilizer": {
+      "initial": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      },
+      "mid": {
+        "N": 60,
+        "P": 30,
+        "K": 30
+      },
+      "end": {
+        "N": 40,
+        "P": 20,
+        "K": 20
+      }
+    },
+    "soil": "loam",
+    "water_class": "medium"
+  },
+  "maize": {
+    "temperature": {
+      "min": 10.0,
+      "max": 15.0
+    },
+    "ph": {
+      "min": null,
+      "max": null
+    },
+    "kc": {
+      "initial": 0.3,
+      "mid": 1.2,
+      "end": 0.35
+    },
+    "fertilizer": {
+      "initial": {
+        "N": 40,
+        "P": 20,
+        "K": 20
+      },
+      "mid": {
+        "N": 80,
+        "P": 40,
+        "K": 40
+      },
+      "end": {
+        "N": 50,
+        "P": 20,
+        "K": 20
+      }
+    },
+    "soil": "loam",
+    "water_class": "medium"
+  },
+  "wheat": {
+    "temperature": {
+      "min": 10.0,
+      "max": 12.0
+    },
+    "ph": {
+      "min": 6.0,
+      "max": 8.0
+    },
+    "kc": {
+      "initial": 0.3,
+      "mid": 1.15,
+      "end": 0.25
+    },
+    "fertilizer": {
+      "initial": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      },
+      "mid": {
+        "N": 50,
+        "P": 30,
+        "K": 30
+      },
+      "end": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      }
+    },
+    "soil": "loam",
+    "water_class": "medium"
+  },
+  "rice": {
+    "temperature": {
+      "min": null,
+      "max": null
+    },
+    "ph": {
+      "min": null,
+      "max": null
+    },
+    "kc": {
+      "initial": 1.1,
+      "mid": 1.2,
+      "end": 0.9
+    },
+    "fertilizer": {
+      "initial": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      },
+      "mid": {
+        "N": 50,
+        "P": 30,
+        "K": 30
+      },
+      "end": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      }
+    },
+    "soil": "loam",
+    "water_class": "medium"
+  },
+  "potato": {
+    "temperature": {
+      "min": 18.0,
+      "max": 20.0
+    },
+    "ph": {
+      "min": 5.0,
+      "max": 6.0
+    },
+    "kc": {
+      "initial": 0.5,
+      "mid": 1.15,
+      "end": 0.75
+    },
+    "fertilizer": {
+      "initial": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      },
+      "mid": {
+        "N": 50,
+        "P": 30,
+        "K": 30
+      },
+      "end": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      }
+    },
+    "soil": "loam",
+    "water_class": "medium"
+  },
+  "onion": {
+    "temperature": {
+      "min": 15.0,
+      "max": 25.0
+    },
+    "ph": {
+      "min": 6.0,
+      "max": 7.0
+    },
+    "kc": {
+      "initial": 0.5,
+      "mid": 1.0,
+      "end": 0.7
+    },
+    "fertilizer": {
+      "initial": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      },
+      "mid": {
+        "N": 50,
+        "P": 30,
+        "K": 30
+      },
+      "end": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      }
+    },
+    "soil": "loam",
+    "water_class": "medium"
+  },
+  "banana": {
+    "temperature": {
+      "min": null,
+      "max": null
+    },
+    "ph": {
+      "min": 200.0,
+      "max": 400.0
+    },
+    "kc": {
+      "initial": 0.5,
+      "mid": 1.0,
+      "end": 0.7
+    },
+    "fertilizer": {
+      "initial": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      },
+      "mid": {
+        "N": 50,
+        "P": 30,
+        "K": 30
+      },
+      "end": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      }
+    },
+    "soil": "loam",
+    "water_class": "medium"
+  },
+  "cabbage": {
+    "temperature": {
+      "min": null,
+      "max": null
+    },
+    "ph": {
+      "min": null,
+      "max": null
+    },
+    "kc": {
+      "initial": 0.5,
+      "mid": 1.0,
+      "end": 0.7
+    },
+    "fertilizer": {
+      "initial": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      },
+      "mid": {
+        "N": 50,
+        "P": 30,
+        "K": 30
+      },
+      "end": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      }
+    },
+    "soil": "loam",
+    "water_class": "medium"
+  },
+  "carrot": {
+    "temperature": {
+      "min": null,
+      "max": null
+    },
+    "ph": {
+      "min": null,
+      "max": null
+    },
+    "kc": {
+      "initial": 0.5,
+      "mid": 1.0,
+      "end": 0.7
+    },
+    "fertilizer": {
+      "initial": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      },
+      "mid": {
+        "N": 50,
+        "P": 30,
+        "K": 30
+      },
+      "end": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      }
+    },
+    "soil": "loam",
+    "water_class": "medium"
+  },
+  "pepper": {
+    "temperature": {
+      "min": 18.0,
+      "max": 27.0
+    },
+    "ph": {
+      "min": 5.0,
+      "max": 7.0
+    },
+    "kc": {
+      "initial": 0.5,
+      "mid": 1.0,
+      "end": 0.7
+    },
+    "fertilizer": {
+      "initial": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      },
+      "mid": {
+        "N": 50,
+        "P": 30,
+        "K": 30
+      },
+      "end": {
+        "N": 30,
+        "P": 20,
+        "K": 20
+      }
+    },
+    "soil": "loam",
+    "water_class": "medium"
+  }
+}
