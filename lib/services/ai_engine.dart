@@ -135,7 +135,7 @@ class AIEngine {
           "ph": 6.5,
           "rainfall": 50,
         }),
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         final data = jsonDecode(response.body);

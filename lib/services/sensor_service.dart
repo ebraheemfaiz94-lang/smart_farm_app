@@ -10,7 +10,7 @@ class SensorService {
       final response = await http.get(
         url,
         headers: ApiConfig.authHeaders,
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         return json.decode(response.body);

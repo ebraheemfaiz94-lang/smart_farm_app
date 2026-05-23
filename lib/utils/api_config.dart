@@ -25,6 +25,10 @@ class ApiConfig {
     defaultValue: 'http://localhost:8000',
   );
 
+  // Security: Networking Constants
+  static const Duration requestTimeout = Duration(seconds: 30);
+  static const int maxUploadSize = 5 * 1024 * 1024; // 5MB
+
   // Security: Placeholder for Authentication Headers
   static Map<String, String> get authHeaders {
     const String apiKey = String.fromEnvironment('FARM_API_KEY', defaultValue: '');
@@ -32,9 +36,6 @@ class ApiConfig {
     return {
       'Content-Type': 'application/json',
       if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
-      // Add more security headers as needed
-      'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
     };
   }
 
