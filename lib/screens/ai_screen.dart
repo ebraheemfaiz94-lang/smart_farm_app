@@ -22,11 +22,32 @@ class AIScreen extends StatefulWidget {
 class _AIScreenState extends State<AIScreen> {
 
   final TextEditingController controller = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   List<Map<String, String>> messages = [];
   final ImagePicker picker = ImagePicker();
 
   double? currentLat;
   double? currentLon;
+  bool _isProcessing = false;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    controller.dispose();
+    super.dispose();
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
 
   // ==============================
   // 🧠 AI (استشارة فقط - بدون تحكم)
@@ -50,7 +71,6 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
-    double water = result["water"];
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
 
@@ -82,6 +102,8 @@ class _AIScreenState extends State<AIScreen> {
   // 📍 GPS
   // ==============================
   Future<void> testLocation() async {
+    if (_isProcessing) return;
+    setState(() => _isProcessing = true);
     try {
       if (kIsWeb) {
         currentLat = 15.3694;
@@ -98,9 +120,13 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+      _scrollToBottom();
     } catch (e) {
       messages.add({"sender": "bot","text": "❌ فشل تحديد الموقع"});
       setState(() {});
+      _scrollToBottom();
+    } finally {
+      setState(() => _isProcessing = false);
     }
   }
 
@@ -108,13 +134,16 @@ class _AIScreenState extends State<AIScreen> {
   // 🌦 الطقس
   // ==============================
   Future<void> getWeather() async {
+    if (_isProcessing) return;
     try {
 
       if (currentLat == null) await testLocation();
       if (currentLat == null) return;
 
+      setState(() => _isProcessing = true);
       messages.add({"sender": "bot", "text": "⏳ تحليل الطقس..."});
       setState(() {});
+      _scrollToBottom();
 
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
@@ -132,9 +161,13 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+      _scrollToBottom();
     } catch (e) {
       messages.add({"sender": "bot","text": "❌ فشل"});
       setState(() {});
+      _scrollToBottom();
+    } finally {
+      setState(() => _isProcessing = false);
     }
   }
 
@@ -142,14 +175,17 @@ class _AIScreenState extends State<AIScreen> {
   // 💬 إرسال رسالة
   // ==============================
   void sendMessage() async {
+    if (_isProcessing) return;
     String text = controller.text.trim();
     if (text.isEmpty) return;
 
+    setState(() => _isProcessing = true);
     messages.add({"sender": "user", "text": text});
     controller.clear();
 
     messages.add({"sender": "bot", "text": "⏳ AI يفكر..."});
     setState(() {});
+    _scrollToBottom();
 
     try {
       String reply = await askAI(text);
@@ -157,11 +193,15 @@ class _AIScreenState extends State<AIScreen> {
       messages.removeLast();
       messages.add({"sender": "bot", "text": reply});
       setState(() {});
+      _scrollToBottom();
 
     } catch (e) {
       messages.removeLast();
       messages.add({"sender": "bot", "text": "❌ خطأ"});
       setState(() {});
+      _scrollToBottom();
+    } finally {
+      setState(() => _isProcessing = false);
     }
   }
 
@@ -169,13 +209,16 @@ class _AIScreenState extends State<AIScreen> {
   // 🌿 تحليل صورة
   // ==============================
   Future<void> pickAndAnalyzeImage() async {
+    if (_isProcessing) return;
     try {
       final XFile? picked = await picker.pickImage(source: ImageSource.gallery);
       if (picked == null) return;
 
+      setState(() => _isProcessing = true);
       messages.add({"sender": "user", "text": "📸 تم رفع صورة"});
       messages.add({"sender": "bot", "text": "⏳ تحليل..."});
       setState(() {});
+      _scrollToBottom();
 
       List<int> bytes = kIsWeb
           ? await picked.readAsBytes()
@@ -203,9 +246,13 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+      _scrollToBottom();
     } catch (e) {
       messages.add({"sender": "bot", "text": "❌ فشل"});
       setState(() {});
+      _scrollToBottom();
+    } finally {
+      setState(() => _isProcessing = false);
     }
   }
 
@@ -232,6 +279,7 @@ class _AIScreenState extends State<AIScreen> {
 
           Expanded(
             child: ListView.builder(
+              controller: _scrollController,
               padding: EdgeInsets.all(10),
               itemCount: messages.length,
               itemBuilder: (context, index) {
@@ -262,7 +310,7 @@ class _AIScreenState extends State<AIScreen> {
               Tooltip(
                 message: "رفع صورة للمحصول لتشخيص الأمراض",
                 child: ElevatedButton.icon(
-                  onPressed: pickAndAnalyzeImage,
+                  onPressed: _isProcessing ? null : pickAndAnalyzeImage,
                   icon: Icon(Icons.image),
                   label: Text("صورة"),
                 ),
@@ -270,7 +318,7 @@ class _AIScreenState extends State<AIScreen> {
               Tooltip(
                 message: "تحديد الموقع الجغرافي الحالي",
                 child: ElevatedButton.icon(
-                  onPressed: testLocation,
+                  onPressed: _isProcessing ? null : testLocation,
                   icon: Icon(Icons.location_on),
                   label: Text("موقعي"),
                 ),
@@ -278,7 +326,7 @@ class _AIScreenState extends State<AIScreen> {
               Tooltip(
                 message: "جلب بيانات الطقس الحالية للموقع",
                 child: ElevatedButton.icon(
-                  onPressed: getWeather,
+                  onPressed: _isProcessing ? null : getWeather,
                   icon: Icon(Icons.cloud),
                   label: Text("طقس"),
                 ),
@@ -293,6 +341,8 @@ class _AIScreenState extends State<AIScreen> {
                 Expanded(
                   child: TextField(
                     controller: controller,
+                    enabled: !_isProcessing,
+                    onSubmitted: (_) => sendMessage(),
                     decoration: InputDecoration(
                       hintText: "اسأل AI...",
                       border: OutlineInputBorder(),
@@ -306,8 +356,17 @@ class _AIScreenState extends State<AIScreen> {
                   child: Tooltip(
                     message: "إرسال السؤال إلى المساعد الذكي",
                     child: ElevatedButton(
-                      onPressed: sendMessage,
-                      child: Icon(Icons.send),
+                      onPressed: _isProcessing ? null : sendMessage,
+                      child: _isProcessing
+                          ? SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.grey,
+                              ),
+                            )
+                          : Icon(Icons.send),
                     ),
                   ),
                 )

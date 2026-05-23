@@ -5,3 +5,7 @@
 ## 2025-05-14 - [IoT Interaction Feedback]
 **Learning:** Hardware-triggering actions (like starting an irrigation system via ESP32/Firebase) have inherent latency. Without immediate visual feedback (loading spinners), users may double-tap or assume the app is frozen.
 **Action:** Always implement loading states for buttons that trigger asynchronous hardware or backend operations.
+
+## 2026-05-23 - [Chat Interaction Pattern]
+**Learning:** For AI chat interfaces, users expect automatic scrolling to new content and clear visual feedback during long-running generation. Without "Send on Enter" and auto-scroll, the interface feels clunky and disconnected.
+**Action:** Always implement `ScrollController` with `addPostFrameCallback` for auto-scrolling and `onSubmitted` for keyboard support in chat-like features.
