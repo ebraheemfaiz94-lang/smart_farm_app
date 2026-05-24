@@ -15,164 +15,175 @@ class SmartDashboardScreen extends StatelessWidget {
         centerTitle: true,
       ),
       drawer: MainDrawer(),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(12),
-        child: Column(
-          children: [
-            // 🔥 KPIs
-            Selector<FarmProvider, _KPIData>(
-              selector: (_, farm) => _KPIData(
-                history: farm.history,
-                moistureHistory: farm.moistureHistory,
-                irrigationType: farm.irrigationType,
-              ),
-              builder: (context, data, _) {
-                return Column(
-                  children: [
-                    Row(
-                      children: [
-                        expandedCard("💧 الماء", "${data.totalWater.toStringAsFixed(1)} L"),
-                        expandedCard("📊 الرطوبة", "${data.avgMoisture.toStringAsFixed(1)}%"),
-                      ],
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.all(12),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  // 🔥 KPIs
+                  Selector<FarmProvider, _KPIData>(
+                    selector: (_, farm) => _KPIData(
+                      history: farm.history,
+                      moistureHistory: farm.moistureHistory,
+                      irrigationType: farm.irrigationType,
                     ),
-                    Row(
-                      children: [
-                        expandedCard("🤖 القرارات", "${data.decisions}"),
-                        expandedCard("⚙️ الكفاءة", "${data.efficiency}%"),
-                      ],
-                    ),
-                  ],
-                );
-              },
-            ),
-
-            SizedBox(height: 20),
-
-            // 🔥 التعلم (جديد)
-            title("🧠 حالة التعلم"),
-            Selector<FarmProvider, _LearningData>(
-              selector: (_, farm) => _LearningData(history: farm.history),
-              builder: (context, data, _) {
-                return Column(
-                  children: [
-                    infoCard("📊 AI Decisions", "${data.aiDecisions}"),
-                    infoCard("⚙️ System Decisions", "${data.systemDecisions}"),
-                    infoCard("📈 حالة التعلم", data.learningState),
-                  ],
-                );
-              },
-            ),
-
-            SizedBox(height: 20),
-
-            // 🔥 تحليل ذكي
-            title("📊 التحليل الذكي"),
-            Selector<FarmProvider, _AnalysisData>(
-              selector: (_, farm) => _AnalysisData(
-                history: farm.history,
-                moistureHistory: farm.moistureHistory,
-              ),
-              builder: (context, data, _) {
-                return Column(
-                  children: [
-                    infoCard("📈 الأداء", data.performance),
-                    infoCard("📉 الاتجاه", data.trend),
-                    infoCard("⚠️ جفاف متكرر", "${data.dryCount} مرات"),
-                  ],
-                );
-              },
-            ),
-
-            SizedBox(height: 20),
-
-            // 📊 رسم الرطوبة
-            title("📊 تحليل الرطوبة"),
-            Selector<FarmProvider, List<double>>(
-              selector: (_, farm) => farm.moistureHistory,
-              builder: (context, moistureHistory, _) {
-                return Container(
-                  height: 200,
-                  child: LineChart(
-                    LineChartData(
-                      minY: 0,
-                      maxY: 100,
-                      gridData: FlGridData(show: true),
-                      borderData: FlBorderData(show: true),
-                      titlesData: FlTitlesData(show: false),
-                      lineBarsData: [
-                        LineChartBarData(
-                          spots: List.generate(
-                            moistureHistory.length,
-                            (i) => FlSpot(i.toDouble(), moistureHistory[i]),
+                    builder: (context, data, _) {
+                      return Column(
+                        children: [
+                          Row(
+                            children: [
+                              expandedCard(
+                                  "💧 الماء", "${data.totalWater.toStringAsFixed(1)} L"),
+                              expandedCard(
+                                  "📊 الرطوبة", "${data.avgMoisture.toStringAsFixed(1)}%"),
+                            ],
                           ),
-                          isCurved: true,
-                          barWidth: 3,
-                        )
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-
-            SizedBox(height: 20),
-
-            // 🔮 توقع
-            title("🔮 التوقع الأسبوعي"),
-            Selector<FarmProvider, List<double>>(
-              selector: (_, farm) => farm.weeklyForecast,
-              builder: (context, weeklyForecast, _) {
-                return Container(
-                  height: 200,
-                  child: LineChart(
-                    LineChartData(
-                      lineBarsData: [
-                        LineChartBarData(
-                          spots: List.generate(
-                            weeklyForecast.length,
-                            (i) => FlSpot(i.toDouble(), weeklyForecast[i]),
+                          Row(
+                            children: [
+                              expandedCard("🤖 القرارات", "${data.decisions}"),
+                              expandedCard("⚙️ الكفاءة", "${data.efficiency}%"),
+                            ],
                           ),
-                          isCurved: true,
-                        )
-                      ],
-                    ),
+                        ],
+                      );
+                    },
                   ),
-                );
-              },
-            ),
 
-            SizedBox(height: 20),
+                  SizedBox(height: 20),
 
-            // 📜 السجل (محسن)
-            title("📜 سجل القرارات"),
-            Selector<FarmProvider, List<Map<String, dynamic>>>(
-              selector: (_, farm) => farm.history,
-              builder: (context, history, _) {
-                // Bolt: Reverse history once outside the builder to avoid O(N^2)
-                final reversedHistory = history.reversed.toList();
-                return ListView.builder(
-                  shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
-                  itemCount: reversedHistory.length,
-                  itemBuilder: (context, index) {
-                    final item = reversedHistory[index];
-                    return Card(
-                      child: ListTile(
-                        title: Text("🚿 ${item["decision"]}"),
-                        subtitle: Text(
-                            "💧 ${item["water"].toStringAsFixed(1)} L | 🌡 ${item["temp"]}°"),
-                        trailing: Text(
-                          item["source"] ?? "",
-                          style: TextStyle(fontSize: 12),
+                  // 🔥 التعلم (جديد)
+                  title("🧠 حالة التعلم"),
+                  Selector<FarmProvider, _LearningData>(
+                    selector: (_, farm) => _LearningData(history: farm.history),
+                    builder: (context, data, _) {
+                      return Column(
+                        children: [
+                          infoCard("📊 AI Decisions", "${data.aiDecisions}"),
+                          infoCard("⚙️ System Decisions", "${data.systemDecisions}"),
+                          infoCard("📈 حالة التعلم", data.learningState),
+                        ],
+                      );
+                    },
+                  ),
+
+                  SizedBox(height: 20),
+
+                  // 🔥 تحليل ذكي
+                  title("📊 التحليل الذكي"),
+                  Selector<FarmProvider, _AnalysisData>(
+                    selector: (_, farm) => _AnalysisData(
+                      history: farm.history,
+                      moistureHistory: farm.moistureHistory,
+                    ),
+                    builder: (context, data, _) {
+                      return Column(
+                        children: [
+                          infoCard("📈 الأداء", data.performance),
+                          infoCard("📉 الاتجاه", data.trend),
+                          infoCard("⚠️ جفاف متكرر", "${data.dryCount} مرات"),
+                        ],
+                      );
+                    },
+                  ),
+
+                  SizedBox(height: 20),
+
+                  // 📊 رسم الرطوبة
+                  title("📊 تحليل الرطوبة"),
+                  Selector<FarmProvider, List<double>>(
+                    selector: (_, farm) => farm.moistureHistory,
+                    builder: (context, moistureHistory, _) {
+                      return Container(
+                        height: 200,
+                        child: LineChart(
+                          LineChartData(
+                            minY: 0,
+                            maxY: 100,
+                            gridData: FlGridData(show: true),
+                            borderData: FlBorderData(show: true),
+                            titlesData: FlTitlesData(show: false),
+                            lineBarsData: [
+                              LineChartBarData(
+                                spots: List.generate(
+                                  moistureHistory.length,
+                                  (i) => FlSpot(i.toDouble(), moistureHistory[i]),
+                                ),
+                                isCurved: true,
+                                barWidth: 3,
+                              )
+                            ],
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                );
-              },
+                      );
+                    },
+                  ),
+
+                  SizedBox(height: 20),
+
+                  // 🔮 توقع
+                  title("🔮 التوقع الأسبوعي"),
+                  Selector<FarmProvider, List<double>>(
+                    selector: (_, farm) => farm.weeklyForecast,
+                    builder: (context, weeklyForecast, _) {
+                      return Container(
+                        height: 200,
+                        child: LineChart(
+                          LineChartData(
+                            lineBarsData: [
+                              LineChartBarData(
+                                spots: List.generate(
+                                  weeklyForecast.length,
+                                  (i) => FlSpot(i.toDouble(), weeklyForecast[i]),
+                                ),
+                                isCurved: true,
+                              )
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+
+                  SizedBox(height: 20),
+
+                  // 📜 السجل (محسن)
+                  title("📜 سجل القرارات"),
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+          Selector<FarmProvider, List<Map<String, dynamic>>>(
+            selector: (_, farm) => farm.history,
+            builder: (context, history, _) {
+              // Bolt: Optimized with direct index-based reverse access to avoid O(N) allocation
+              return SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final item = history[history.length - 1 - index];
+                      return Card(
+                        child: ListTile(
+                          title: Text("🚿 ${item["decision"]}"),
+                          subtitle: Text(
+                              "💧 ${item["water"].toStringAsFixed(1)} L | 🌡 ${item["temp"]}°"),
+                          trailing: Text(
+                            item["source"] ?? "",
+                            style: TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      );
+                    },
+                    childCount: history.length,
+                  ),
+                ),
+              );
+            },
+          ),
+          SliverToBoxAdapter(child: SizedBox(height: 20)),
+        ],
       ),
     );
   }
