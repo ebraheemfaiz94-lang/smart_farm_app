@@ -66,10 +66,30 @@ class StoreScreen extends StatelessWidget {
             margin: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             elevation: 3,
             child: ListTile(
-              leading: Icon(Icons.memory, color: Colors.green),
+              leading: const Icon(Icons.memory, color: Colors.green),
               title: Text(item["name"]!),
               subtitle: Text(item["desc"]!),
-              trailing: Text("طلب", style: TextStyle(color: Colors.blue)),
+              trailing: Semantics(
+                label: "طلب ${item["name"]}",
+                button: true,
+                child: Tooltip(
+                  message: "إرسال طلب شراء لـ ${item["name"]}",
+                  child: TextButton(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text("✅ تم إرسال طلب شراء لـ ${item["name"]} بنجاح"),
+                          backgroundColor: Colors.green,
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    },
+                    child: const Text("طلب",
+                        style: TextStyle(
+                            color: Colors.blue, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              ),
             ),
           );
         },
