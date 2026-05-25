@@ -18,6 +18,7 @@ class FarmProvider extends ChangeNotifier {
   double temp = 0;
   double moisture = 0;
   double salinity = 0;
+  double waterFlow = 0;
 
   double humidity = 50;
   double wind = 2;
@@ -82,6 +83,7 @@ class FarmProvider extends ChangeNotifier {
     double? newSalinity,
     double? newHumidity,
     double? newWind,
+    double? newWaterFlow,
     String? irrigation,
     double? water,
     String? pred,
@@ -96,62 +98,70 @@ class FarmProvider extends ChangeNotifier {
 
     // تحديث الحساسات
     if (newMoisture != null) {
-      moisture = newMoisture;
-      // Bolt: Create new list reference to ensure Selector detects change
+      if (newMoisture != moisture) {
+        moisture = newMoisture;
+        changed = true;
+      }
+      // Bolt: Update history list on every sample for temporal consistency
       moistureHistory = List.from(moistureHistory)..add(newMoisture);
       if (moistureHistory.length > 50) {
         moistureHistory.removeAt(0);
       }
+      // List change already forces a rebuild if selected, but we mark changed = true for consistency
       changed = true;
     }
-    if (newTemp != null) {
+    if (newTemp != null && newTemp != temp) {
       temp = newTemp;
       changed = true;
     }
-    if (newSalinity != null) {
+    if (newSalinity != null && newSalinity != salinity) {
       salinity = newSalinity;
       changed = true;
     }
-    if (newHumidity != null) {
+    if (newHumidity != null && newHumidity != humidity) {
       humidity = newHumidity;
       changed = true;
     }
-    if (newWind != null) {
+    if (newWind != null && newWind != wind) {
       wind = newWind;
+      changed = true;
+    }
+    if (newWaterFlow != null && newWaterFlow != waterFlow) {
+      waterFlow = newWaterFlow;
       changed = true;
     }
 
     // تحديث القرار
     if (decisionSource != "orchestrator" || source == "orchestrator") {
-      if (irrigation != null) {
+      if (irrigation != null && irrigation != irrigationDecision) {
         irrigationDecision = irrigation;
         changed = true;
       }
-      if (water != null) {
+      if (water != null && water != waterNeed) {
         waterNeed = water;
         changed = true;
       }
-      if (pred != null) {
+      if (pred != null && pred != prediction) {
         prediction = pred;
         changed = true;
       }
-      if (aiPred != null) {
+      if (aiPred != null && aiPred != aiPrediction) {
         aiPrediction = aiPred;
         changed = true;
       }
-      if (next != null) {
+      if (next != null && next != nextIrrigation) {
         nextIrrigation = next;
         changed = true;
       }
-      if (fert != null) {
+      if (fert != null && fert != fertilizer) {
         fertilizer = fert;
         changed = true;
       }
-      if (weekly != null) {
+      if (weekly != null && weekly != weeklyForecast) {
         weeklyForecast = weekly;
         changed = true;
       }
-      if (hourly != null) {
+      if (hourly != null && hourly != hourlyForecast) {
         hourlyForecast = hourly;
         changed = true;
       }
@@ -192,6 +202,7 @@ class FarmProvider extends ChangeNotifier {
     required double newSalinity,
     double? newHumidity,
     double? newWind,
+    double? newWaterFlow,
   }) {
     updateBulk(
       newMoisture: newMoisture,
@@ -199,6 +210,7 @@ class FarmProvider extends ChangeNotifier {
       newSalinity: newSalinity,
       newHumidity: newHumidity,
       newWind: newWind,
+      newWaterFlow: newWaterFlow,
     );
   }
 
