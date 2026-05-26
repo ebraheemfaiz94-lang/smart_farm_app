@@ -216,7 +216,7 @@ class _AIScreenState extends State<AIScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text("🤖 AI Assistant")),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
       body: Column(
         children: [
 

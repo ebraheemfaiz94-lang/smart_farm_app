@@ -19,7 +19,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final dbRef = FirebaseDatabase.instance.ref("farm");
 
-  double waterFlow = 0;
   Timer? timer;
 
   @override
@@ -82,11 +81,8 @@ class _HomeScreenState extends State<HomeScreen> {
         newMoisture: (data['moisture'] ?? 0).toDouble(),
         newTemp: (data['temp'] ?? 0).toDouble(),
         newSalinity: (data['salinity'] ?? 0).toDouble(),
+        newWaterFlow: (data['flow'] ?? 0).toDouble(),
       );
-
-      setState(() {
-        waterFlow = (data['flow'] ?? 0).toDouble();
-      });
 
     } catch (e) {
       print("⚠️ API Error: $e");
@@ -125,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // Bolt: Optimized with targeted rebuilds using Selector
     return Scaffold(
       appBar: AppBar(title: Text("🚀 Smart Farm Dashboard")),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(12),
         child: Column(
@@ -199,6 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 moisture: farm.moisture,
                 salinity: farm.salinity,
                 temp: farm.temp,
+                waterFlow: farm.waterFlow,
               ),
               builder: (context, sensors, _) => sensorsGridFromData(sensors),
             ),
@@ -345,7 +342,7 @@ class _HomeScreenState extends State<HomeScreen> {
         sensorCard("رطوبة التربة", "${sensors.moisture.toStringAsFixed(1)}%", Icons.water_drop, "نسبة المياه المتوفرة في التربة حالياً"),
         sensorCard("الملوحة", sensors.salinity.toStringAsFixed(2), Icons.science, "مستوى تركيز الأملاح في التربة (EC)"),
         sensorCard("الحرارة", "${sensors.temp.toStringAsFixed(1)}°C", Icons.thermostat, "درجة حرارة البيئة المحيطة بالمحصول"),
-        sensorCard("تدفق الماء", "${waterFlow.toStringAsFixed(1)} L/m", Icons.speed, "معدل تدفق المياه في نظام الري"),
+        sensorCard("تدفق الماء", "${sensors.waterFlow.toStringAsFixed(1)} L/m", Icons.speed, "معدل تدفق المياه في نظام الري"),
       ],
     );
   }
@@ -484,8 +481,14 @@ class _SensorData {
   final double moisture;
   final double salinity;
   final double temp;
+  final double waterFlow;
 
-  _SensorData({required this.moisture, required this.salinity, required this.temp});
+  _SensorData({
+    required this.moisture,
+    required this.salinity,
+    required this.temp,
+    required this.waterFlow,
+  });
 
   @override
   bool operator ==(Object other) =>
@@ -494,8 +497,9 @@ class _SensorData {
           runtimeType == other.runtimeType &&
           moisture == other.moisture &&
           salinity == other.salinity &&
-          temp == other.temp;
+          temp == other.temp &&
+          waterFlow == other.waterFlow;
 
   @override
-  int get hashCode => moisture.hashCode ^ salinity.hashCode ^ temp.hashCode;
+  int get hashCode => moisture.hashCode ^ salinity.hashCode ^ temp.hashCode ^ waterFlow.hashCode;
 }
