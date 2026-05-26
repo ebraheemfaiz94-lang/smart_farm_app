@@ -5,11 +5,16 @@ import '../utils/api_config.dart';
 class PlantDiseaseService {
   static Future<Map<String, dynamic>> detectDisease(String base64Image) async {
     try {
+      // Security: Validate payload size (approximate byte length)
+      if (base64Image.length * 0.75 > ApiConfig.maxUploadSize) {
+        return {"result": "❌ حجم الصورة يتجاوز الحد المسموح", "confidence": 0};
+      }
+
       final response = await http.post(
         Uri.parse("${ApiConfig.plantDiseaseBaseUrl}/analyze"),
         headers: ApiConfig.authHeaders,
         body: jsonEncode({"image": base64Image}),
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         // 🔥🔥🔥 حل مشكلة العربي هنا
