@@ -7,10 +7,12 @@ class SensorService {
     try {
       final url = Uri.parse("${ApiConfig.sensorBaseUrl}/sensors");
 
-      final response = await http.get(
-        url,
-        headers: ApiConfig.authHeaders,
-      );
+      final response = await http
+          .get(
+            url,
+            headers: ApiConfig.authHeaders,
+          )
+          .timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         return json.decode(response.body);
