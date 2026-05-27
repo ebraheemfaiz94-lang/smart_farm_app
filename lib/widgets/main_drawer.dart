@@ -13,6 +13,8 @@ import '../screens/settings_screen.dart';
 import '../screens/support_screen.dart';
 
 class MainDrawer extends StatelessWidget {
+  const MainDrawer({super.key}); // Bolt: Added const constructor
+
   @override
   Widget build(BuildContext context) {
     return Drawer(

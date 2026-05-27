@@ -22,6 +22,9 @@ class FarmProvider extends ChangeNotifier {
   double humidity = 50;
   double wind = 2;
 
+  // Bolt: Added waterFlow to centralize state and use Selector in UI
+  double waterFlow = 0;
+
   // ==============================
   // 🤖 قرارات النظام
   // ==============================
@@ -60,6 +63,10 @@ class FarmProvider extends ChangeNotifier {
     required String newIrrigation,
     String? newSoil,
   }) {
+    if (crop == newCrop && stage == newStage && area == newArea && irrigationType == newIrrigation && (newSoil == null || soilType == newSoil)) {
+      return;
+    }
+
     crop = newCrop;
     stage = newStage;
     area = newArea;
@@ -82,6 +89,7 @@ class FarmProvider extends ChangeNotifier {
     double? newSalinity,
     double? newHumidity,
     double? newWind,
+    double? newWaterFlow,
     String? irrigation,
     double? water,
     String? pred,
@@ -94,56 +102,71 @@ class FarmProvider extends ChangeNotifier {
   }) {
     bool changed = false;
 
-    // تحديث الحساسات
+    // تحديث الحساسات مع التحقق من التغيير لتقليل Rebuilds
     if (newMoisture != null) {
-      moisture = newMoisture;
-      // Bolt: Create new list reference to ensure Selector detects change
-      moistureHistory = List.from(moistureHistory)..add(newMoisture);
-      if (moistureHistory.length > 50) {
-        moistureHistory.removeAt(0);
+      if (moisture != newMoisture) {
+        moisture = newMoisture;
+        // Bolt: Update history even if value is same to maintain temporal regularity in charts?
+        // Actually, normally we want to record every sample.
+        // But for UI notification, we only notify if something actually changed OR if it's a new sample point.
+        moistureHistory = List.from(moistureHistory)..add(newMoisture);
+        if (moistureHistory.length > 50) {
+          moistureHistory.removeAt(0);
+        }
+        changed = true;
+      } else {
+        // Even if value is same, we might want to add to history for the chart to progress
+        moistureHistory = List.from(moistureHistory)..add(newMoisture);
+        if (moistureHistory.length > 50) {
+          moistureHistory.removeAt(0);
+        }
+        changed = true;
       }
-      changed = true;
     }
-    if (newTemp != null) {
+    if (newTemp != null && temp != newTemp) {
       temp = newTemp;
       changed = true;
     }
-    if (newSalinity != null) {
+    if (newSalinity != null && salinity != newSalinity) {
       salinity = newSalinity;
       changed = true;
     }
-    if (newHumidity != null) {
+    if (newHumidity != null && humidity != newHumidity) {
       humidity = newHumidity;
       changed = true;
     }
-    if (newWind != null) {
+    if (newWind != null && wind != newWind) {
       wind = newWind;
+      changed = true;
+    }
+    if (newWaterFlow != null && waterFlow != newWaterFlow) {
+      waterFlow = newWaterFlow;
       changed = true;
     }
 
     // تحديث القرار
     if (decisionSource != "orchestrator" || source == "orchestrator") {
-      if (irrigation != null) {
+      if (irrigation != null && irrigationDecision != irrigation) {
         irrigationDecision = irrigation;
         changed = true;
       }
-      if (water != null) {
+      if (water != null && waterNeed != water) {
         waterNeed = water;
         changed = true;
       }
-      if (pred != null) {
+      if (pred != null && prediction != pred) {
         prediction = pred;
         changed = true;
       }
-      if (aiPred != null) {
+      if (aiPred != null && aiPrediction != aiPred) {
         aiPrediction = aiPred;
         changed = true;
       }
-      if (next != null) {
+      if (next != null && nextIrrigation != next) {
         nextIrrigation = next;
         changed = true;
       }
-      if (fert != null) {
+      if (fert != null && fertilizer != fert) {
         fertilizer = fert;
         changed = true;
       }
@@ -192,6 +215,7 @@ class FarmProvider extends ChangeNotifier {
     required double newSalinity,
     double? newHumidity,
     double? newWind,
+    double? newWaterFlow,
   }) {
     updateBulk(
       newMoisture: newMoisture,
@@ -199,6 +223,7 @@ class FarmProvider extends ChangeNotifier {
       newSalinity: newSalinity,
       newHumidity: newHumidity,
       newWind: newWind,
+      newWaterFlow: newWaterFlow,
     );
   }
 
