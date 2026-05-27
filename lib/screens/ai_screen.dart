@@ -22,6 +22,7 @@ class AIScreen extends StatefulWidget {
 class _AIScreenState extends State<AIScreen> {
 
   final TextEditingController controller = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   List<Map<String, String>> messages = [];
   final ImagePicker picker = ImagePicker();
 
@@ -50,7 +51,6 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
-    double water = result["water"];
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
 
@@ -78,6 +78,25 @@ class _AIScreenState extends State<AIScreen> {
         "📌 سؤالك:\n$question";
   }
 
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   // ==============================
   // 📍 GPS
   // ==============================
@@ -98,9 +117,11 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+      _scrollToBottom();
     } catch (e) {
-      messages.add({"sender": "bot","text": "❌ فشل تحديد الموقع"});
+      messages.add({"sender": "bot", "text": "❌ فشل تحديد الموقع"});
       setState(() {});
+      _scrollToBottom();
     }
   }
 
@@ -115,6 +136,7 @@ class _AIScreenState extends State<AIScreen> {
 
       messages.add({"sender": "bot", "text": "⏳ تحليل الطقس..."});
       setState(() {});
+      _scrollToBottom();
 
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
@@ -132,9 +154,11 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+      _scrollToBottom();
     } catch (e) {
-      messages.add({"sender": "bot","text": "❌ فشل"});
+      messages.add({"sender": "bot", "text": "❌ فشل"});
       setState(() {});
+      _scrollToBottom();
     }
   }
 
@@ -150,6 +174,7 @@ class _AIScreenState extends State<AIScreen> {
 
     messages.add({"sender": "bot", "text": "⏳ AI يفكر..."});
     setState(() {});
+    _scrollToBottom();
 
     try {
       String reply = await askAI(text);
@@ -157,11 +182,13 @@ class _AIScreenState extends State<AIScreen> {
       messages.removeLast();
       messages.add({"sender": "bot", "text": reply});
       setState(() {});
+      _scrollToBottom();
 
     } catch (e) {
       messages.removeLast();
       messages.add({"sender": "bot", "text": "❌ خطأ"});
       setState(() {});
+      _scrollToBottom();
     }
   }
 
@@ -176,6 +203,7 @@ class _AIScreenState extends State<AIScreen> {
       messages.add({"sender": "user", "text": "📸 تم رفع صورة"});
       messages.add({"sender": "bot", "text": "⏳ تحليل..."});
       setState(() {});
+      _scrollToBottom();
 
       List<int> bytes = kIsWeb
           ? await picked.readAsBytes()
@@ -203,9 +231,11 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+      _scrollToBottom();
     } catch (e) {
       messages.add({"sender": "bot", "text": "❌ فشل"});
       setState(() {});
+      _scrollToBottom();
     }
   }
 
@@ -232,6 +262,7 @@ class _AIScreenState extends State<AIScreen> {
 
           Expanded(
             child: ListView.builder(
+              controller: _scrollController,
               padding: EdgeInsets.all(10),
               itemCount: messages.length,
               itemBuilder: (context, index) {
@@ -249,7 +280,12 @@ class _AIScreenState extends State<AIScreen> {
                       color: isUser ? Colors.green : Colors.grey[300],
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(msg["text"]!),
+                    child: Text(
+                      msg["text"]!,
+                      style: TextStyle(
+                        color: isUser ? Colors.white : Colors.black,
+                      ),
+                    ),
                   ),
                 );
               },
@@ -293,6 +329,8 @@ class _AIScreenState extends State<AIScreen> {
                 Expanded(
                   child: TextField(
                     controller: controller,
+                    onSubmitted: (_) => sendMessage(),
+                    textInputAction: TextInputAction.send,
                     decoration: InputDecoration(
                       hintText: "اسأل AI...",
                       border: OutlineInputBorder(),
