@@ -1,0 +1,3 @@
+## 2025-05-22 - Optimized Rebuilds and List Rendering
+**Learning:** Using `setState` for periodic sensor updates (like `waterFlow` every 8s) in a top-level screen widget causes expensive full-screen rebuilds. Migrating this state to a Provider and using `Selector` isolates the update to only the relevant widget. Additionally, calling `.reversed.toList()` on a growing history list inside a build method is an O(N) operation that becomes a bottleneck; index-based reverse access is O(1) and avoids allocation.
+**Action:** Always prefer `Selector` for frequently changing scalar values and use index-based access for reversed lists in `ListView.builder`.

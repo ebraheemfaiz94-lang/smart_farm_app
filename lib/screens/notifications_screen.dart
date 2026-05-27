@@ -121,7 +121,7 @@ class NotificationsScreen extends StatelessWidget {
         title: Text("🔔 الإشعارات الذكية"),
         centerTitle: true,
       ),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
 
       body: ListView.builder(
         itemCount: alerts.length,

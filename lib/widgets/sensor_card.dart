@@ -5,7 +5,7 @@ class SensorCard extends StatelessWidget {
   final String value;
   final String unit;
 
-  SensorCard({required this.title, required this.value, required this.unit});
+  const SensorCard({super.key, required this.title, required this.value, required this.unit}); // Bolt: Added const constructor
 
   @override
   Widget build(BuildContext context) {
