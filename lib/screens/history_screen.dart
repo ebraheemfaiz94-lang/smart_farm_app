@@ -28,7 +28,7 @@ class HistoryScreen extends StatelessWidget {
         title: Text("📅 سجل البيانات"),
         centerTitle: true,
       ),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
 
       body: farm.history.isEmpty
           ? Center(child: Text("لا توجد بيانات بعد"))

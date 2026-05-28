@@ -14,7 +14,7 @@ class SmartDashboardScreen extends StatelessWidget {
         title: Text("🧠 Smart Dashboard"),
         centerTitle: true,
       ),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(12),
         child: Column(
@@ -148,14 +148,13 @@ class SmartDashboardScreen extends StatelessWidget {
             Selector<FarmProvider, List<Map<String, dynamic>>>(
               selector: (_, farm) => farm.history,
               builder: (context, history, _) {
-                // Bolt: Reverse history once outside the builder to avoid O(N^2)
-                final reversedHistory = history.reversed.toList();
+                // Bolt: Use direct index-based reverse access to avoid O(N) list allocation and copy
                 return ListView.builder(
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
-                  itemCount: reversedHistory.length,
+                  itemCount: history.length,
                   itemBuilder: (context, index) {
-                    final item = reversedHistory[index];
+                    final item = history[history.length - 1 - index];
                     return Card(
                       child: ListTile(
                         title: Text("🚿 ${item["decision"]}"),
