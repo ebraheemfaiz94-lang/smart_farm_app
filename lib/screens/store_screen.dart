@@ -61,15 +61,36 @@ class StoreScreen extends StatelessWidget {
         itemCount: parts.length,
         itemBuilder: (context, index) {
           final item = parts[index];
+          final isSensor = item["name"]!.contains("حساس") || item["desc"]!.contains("حساس");
 
-          return Card(
-            margin: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            elevation: 3,
-            child: ListTile(
-              leading: Icon(Icons.memory, color: Colors.green),
-              title: Text(item["name"]!),
-              subtitle: Text(item["desc"]!),
-              trailing: Text("طلب", style: TextStyle(color: Colors.blue)),
+          return Semantics(
+            label: "قطعة: ${item["name"]}، الوصف: ${item["desc"]}",
+            child: Card(
+              margin: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              elevation: 3,
+              child: ListTile(
+                leading: Icon(
+                  isSensor ? Icons.sensors : Icons.memory,
+                  color: Colors.green,
+                ),
+                title: Text(item["name"]!),
+                subtitle: Text(item["desc"]!),
+                trailing: Tooltip(
+                  message: "أضف ${item["name"]} إلى طلبك",
+                  child: TextButton(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text("تم إضافة ${item["name"]} إلى طلباتك"),
+                          behavior: SnackBarBehavior.floating,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    },
+                    child: Text("طلب", style: TextStyle(color: Colors.blue)),
+                  ),
+                ),
+              ),
             ),
           );
         },
