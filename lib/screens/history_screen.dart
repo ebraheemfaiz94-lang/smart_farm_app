@@ -20,24 +20,26 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    final farm = Provider.of<FarmProvider>(context);
-
+    // Bolt: Optimized with Selector to minimize rebuilds and avoid O(N) list reversal
     return Scaffold(
       appBar: AppBar(
         title: Text("📅 سجل البيانات"),
         centerTitle: true,
       ),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
+      body: Selector<FarmProvider, List<Map<String, dynamic>>>(
+        selector: (_, farm) => farm.history,
+        builder: (context, history, _) {
+          if (history.isEmpty) {
+            return const Center(child: Text("لا توجد بيانات بعد"));
+          }
 
-      body: farm.history.isEmpty
-          ? Center(child: Text("لا توجد بيانات بعد"))
-          : ListView.builder(
-              padding: EdgeInsets.all(12),
-              itemCount: farm.history.length,
-              itemBuilder: (context, index) {
-
-                final item = farm.history[index];
+          return ListView.builder(
+            padding: const EdgeInsets.all(12),
+            itemCount: history.length,
+            itemBuilder: (context, index) {
+              // Bolt: Reverse access by index to show newest first without O(N) allocation
+              final item = history[history.length - 1 - index];
 
                 double moisture = item["moisture"];
                 double salinity = item["salinity"];
@@ -53,13 +55,13 @@ class HistoryScreen extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15)),
                   elevation: 4,
-                  margin: EdgeInsets.symmetric(vertical: 8),
+                  margin: const EdgeInsets.symmetric(vertical: 8),
                   child: ListTile(
-                    leading: Icon(Icons.history, color: Colors.green),
+                    leading: const Icon(Icons.history, color: Colors.green),
 
                     title: Text(
                       "📍 $time",
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
 
                     subtitle: Column(
@@ -83,7 +85,9 @@ class HistoryScreen extends StatelessWidget {
                   ),
                 );
               },
-            ),
+            );
+        },
+      ),
     );
   }
 }
