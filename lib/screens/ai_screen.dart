@@ -1,5 +1,4 @@
 // 🔥 استيرادات + Hybrid AI
-import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -13,6 +12,7 @@ import '../services/plant_disease_service.dart';
 import '../services/ai_engine.dart';
 import '../services/hybrid_ai_service.dart';
 import '../providers/farm_provider.dart';
+import '../utils/api_config.dart';
 
 class AIScreen extends StatefulWidget {
   @override
@@ -50,7 +50,7 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
-    double water = result["water"];
+    // double water = result["water"]; // Unused
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
 
@@ -119,7 +119,8 @@ class _AIScreenState extends State<AIScreen> {
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
 
-      final response = await http.get(Uri.parse(url));
+      final response =
+          await http.get(Uri.parse(url)).timeout(ApiConfig.requestTimeout);
       final data = jsonDecode(response.body);
       final weather = data["current_weather"];
 
@@ -177,14 +178,22 @@ class _AIScreenState extends State<AIScreen> {
       messages.add({"sender": "bot", "text": "⏳ تحليل..."});
       setState(() {});
 
-      List<int> bytes = kIsWeb
-          ? await picked.readAsBytes()
-          : await File(picked.path).readAsBytes();
+      final int size = await picked.length();
+      if (size > ApiConfig.maxUploadSize) {
+        messages.removeLast();
+        messages.add({
+          "sender": "bot",
+          "text": "❌ حجم الصورة يتجاوز الحد المسموح (5MB)"
+        });
+        setState(() {});
+        return;
+      }
+
+      List<int> bytes = await picked.readAsBytes();
 
       String base64Image = base64Encode(bytes);
 
-      final result =
-          await PlantDiseaseService.detectDisease(base64Image);
+      final result = await PlantDiseaseService.detectDisease(base64Image);
 
       final farm = Provider.of<FarmProvider>(context, listen: false);
 
