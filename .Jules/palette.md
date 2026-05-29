@@ -5,3 +5,7 @@
 ## 2025-05-14 - [IoT Interaction Feedback]
 **Learning:** Hardware-triggering actions (like starting an irrigation system via ESP32/Firebase) have inherent latency. Without immediate visual feedback (loading spinners), users may double-tap or assume the app is frozen.
 **Action:** Always implement loading states for buttons that trigger asynchronous hardware or backend operations.
+
+## 2025-05-14 - [Interactive Feedback Pattern]
+**Learning:** Replacing static labels that imply action (like "Order") with actual interactive widgets (TextButton) combined with immediate SnackBar feedback significantly improves the perceived responsiveness and intuitiveness of the app.
+**Action:** Audit the UI for "dead" labels that should be interactive and enhance them with standard feedback mechanisms and accessibility labels.
