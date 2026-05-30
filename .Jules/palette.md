@@ -5,3 +5,7 @@
 ## 2025-05-14 - [IoT Interaction Feedback]
 **Learning:** Hardware-triggering actions (like starting an irrigation system via ESP32/Firebase) have inherent latency. Without immediate visual feedback (loading spinners), users may double-tap or assume the app is frozen.
 **Action:** Always implement loading states for buttons that trigger asynchronous hardware or backend operations.
+
+## 2025-05-14 - [Static vs. Interactive ListTile Pattern]
+**Learning:** In this application's design system, ListTiles within Cards often visually imply interactivity. Leaving them static creates a "dead end" user experience.
+**Action:** Ensure all informational ListTiles either provide meaningful interactivity (with SnackBar feedback if no direct action is possible) or are styled to clearly distinguish them from actionable items.
