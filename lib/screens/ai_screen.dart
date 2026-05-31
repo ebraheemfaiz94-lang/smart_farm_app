@@ -13,6 +13,7 @@ import '../services/plant_disease_service.dart';
 import '../services/ai_engine.dart';
 import '../services/hybrid_ai_service.dart';
 import '../providers/farm_provider.dart';
+import '../utils/api_config.dart';
 
 class AIScreen extends StatefulWidget {
   @override
@@ -119,7 +120,9 @@ class _AIScreenState extends State<AIScreen> {
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
 
-      final response = await http.get(Uri.parse(url));
+      final response = await http
+          .get(Uri.parse(url))
+          .timeout(ApiConfig.requestTimeout);
       final data = jsonDecode(response.body);
       final weather = data["current_weather"];
 
@@ -176,6 +179,18 @@ class _AIScreenState extends State<AIScreen> {
       messages.add({"sender": "user", "text": "📸 تم رفع صورة"});
       messages.add({"sender": "bot", "text": "⏳ تحليل..."});
       setState(() {});
+
+      // Security: Validate file size before processing to avoid resource exhaustion
+      final int sizeInBytes = await picked.length();
+      if (sizeInBytes > ApiConfig.maxUploadSize) {
+        messages.removeLast();
+        messages.add({
+          "sender": "bot",
+          "text": "❌ حجم الملف يتجاوز الحد المسموح (5MB)"
+        });
+        setState(() {});
+        return;
+      }
 
       List<int> bytes = kIsWeb
           ? await picked.readAsBytes()
