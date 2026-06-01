@@ -19,7 +19,7 @@ class BackendService {
           "moisture": moisture,
           "temp": temp,
         }),
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         return jsonDecode(response.body);
