@@ -1,6 +1,7 @@
 // 🔥 استيرادات + Hybrid AI
 import 'dart:io';
 import 'dart:convert';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
@@ -13,6 +14,7 @@ import '../services/plant_disease_service.dart';
 import '../services/ai_engine.dart';
 import '../services/hybrid_ai_service.dart';
 import '../providers/farm_provider.dart';
+import '../utils/api_config.dart';
 
 class AIScreen extends StatefulWidget {
   @override
@@ -50,6 +52,7 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
+    // ignore: unused_local_variable
     double water = result["water"];
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
@@ -119,7 +122,7 @@ class _AIScreenState extends State<AIScreen> {
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
 
-      final response = await http.get(Uri.parse(url));
+      final response = await http.get(Uri.parse(url)).timeout(ApiConfig.requestTimeout);
       final data = jsonDecode(response.body);
       final weather = data["current_weather"];
 
@@ -158,6 +161,10 @@ class _AIScreenState extends State<AIScreen> {
       messages.add({"sender": "bot", "text": reply});
       setState(() {});
 
+    } on TimeoutException catch (_) {
+      messages.removeLast();
+      messages.add({"sender": "bot", "text": "❌ انتهت مهلة الاتصال"});
+      setState(() {});
     } catch (e) {
       messages.removeLast();
       messages.add({"sender": "bot", "text": "❌ خطأ"});
@@ -172,6 +179,17 @@ class _AIScreenState extends State<AIScreen> {
     try {
       final XFile? picked = await picker.pickImage(source: ImageSource.gallery);
       if (picked == null) return;
+
+      // Security: Validate file size before reading into memory
+      final int size = await picked.length();
+      if (size > ApiConfig.maxUploadSize) {
+        messages.add({
+          "sender": "bot",
+          "text": "❌ حجم الملف يتجاوز الحد المسموح (5MB)"
+        });
+        setState(() {});
+        return;
+      }
 
       messages.add({"sender": "user", "text": "📸 تم رفع صورة"});
       messages.add({"sender": "bot", "text": "⏳ تحليل..."});
