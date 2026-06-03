@@ -38,6 +38,12 @@ class ApiConfig {
     };
   }
 
+  // Security: Centralized timeout for network requests
+  static const Duration requestTimeout = Duration(seconds: 30);
+
+  // Security: Maximum upload size (5MB)
+  static const int maxUploadSize = 5 * 1024 * 1024;
+
   // Helper to validate response status
   static bool isResponseValid(int statusCode) {
     return statusCode >= 200 && statusCode < 300;
