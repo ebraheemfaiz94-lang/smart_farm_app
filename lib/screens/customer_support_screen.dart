@@ -34,21 +34,51 @@ class CustomerSupportScreen extends StatelessWidget {
 
             SizedBox(height: 30),
 
-            Card(
-              child: ListTile(
-                leading: Icon(Icons.phone, color: Colors.green),
-                title: Text("اتصل بنا"),
-                subtitle: Text("772818919"),
+            Semantics(
+              label: "اتصال بالدعم الفني",
+              button: true,
+              child: Tooltip(
+                message: "اتصال هاتفي بمركز الدعم",
+                child: Card(
+                  child: ListTile(
+                    leading: Icon(Icons.phone, color: Colors.green),
+                    title: Text("اتصل بنا"),
+                    subtitle: Text("772818919"),
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text("جاري الاتصال بالدعم الفني..."),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
 
             SizedBox(height: 20),
 
-            Card(
-              child: ListTile(
-                leading: Icon(Icons.message, color: Colors.green),
-                title: Text("واتساب"),
-                subtitle: Text("راسلنا مباشرة"),
+            Semantics(
+              label: "مراسلة الدعم عبر واتساب",
+              button: true,
+              child: Tooltip(
+                message: "فتح محادثة واتساب مع الدعم الفني",
+                child: Card(
+                  child: ListTile(
+                    leading: Icon(Icons.message, color: Colors.green),
+                    title: Text("واتساب"),
+                    subtitle: Text("راسلنا مباشرة"),
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text("جاري فتح واتساب للتواصل مع الدعم..."),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
           ],
