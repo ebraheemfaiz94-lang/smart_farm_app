@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
+import '../utils/api_config.dart';
 import '../widgets/main_drawer.dart';
 import '../services/plant_disease_service.dart';
 import '../services/ai_engine.dart';
@@ -50,6 +51,7 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
+    // ignore: unused_local_variable
     double water = result["water"];
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
@@ -119,7 +121,12 @@ class _AIScreenState extends State<AIScreen> {
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
 
-      final response = await http.get(Uri.parse(url));
+      final response = await http.get(Uri.parse(url)).timeout(ApiConfig.requestTimeout);
+
+      if (!ApiConfig.isResponseValid(response.statusCode)) {
+        throw Exception("Server Error");
+      }
+
       final data = jsonDecode(response.body);
       final weather = data["current_weather"];
 
@@ -172,6 +179,14 @@ class _AIScreenState extends State<AIScreen> {
     try {
       final XFile? picked = await picker.pickImage(source: ImageSource.gallery);
       if (picked == null) return;
+
+      // Security: Validate file size before processing
+      final int length = await picked.length();
+      if (length > ApiConfig.maxUploadSize) {
+        messages.add({"sender": "bot", "text": "❌ حجم الملف يتجاوز الحد المسموح"});
+        setState(() {});
+        return;
+      }
 
       messages.add({"sender": "user", "text": "📸 تم رفع صورة"});
       messages.add({"sender": "bot", "text": "⏳ تحليل..."});
