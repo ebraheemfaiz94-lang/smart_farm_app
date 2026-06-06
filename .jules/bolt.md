@@ -1,0 +1,3 @@
+## 2025-05-15 - Effective State Management with Selector and Immutable Updates
+**Learning:** In this codebase, `FarmProvider` correctly follows an immutable-style update pattern for lists (e.g., `history = List.from(history)..add(...)`). This makes `Selector` highly effective and safe for performance optimizations as it can rely on efficient reference equality checks to prevent unnecessary rebuilds of the entire screen when individual sensor values (that aren't part of the history list itself) change.
+**Action:** Prioritize `Selector` for performance optimizations in screens consuming frequently updated collections from `FarmProvider` to isolate rebuild scope.
