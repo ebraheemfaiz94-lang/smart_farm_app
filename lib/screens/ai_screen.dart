@@ -50,6 +50,7 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
+    // ignore: unused_local_variable
     double water = result["water"];
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
