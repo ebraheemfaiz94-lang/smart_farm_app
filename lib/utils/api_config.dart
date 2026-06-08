@@ -1,4 +1,8 @@
 class ApiConfig {
+  // Security Constants
+  static const Duration requestTimeout = Duration(seconds: 30);
+  static const int maxUploadSize = 5 * 1024 * 1024; // 5MB
+
   // Base URLs for different services
   static const String sensorBaseUrl = String.fromEnvironment(
     'SENSOR_API_URL',
@@ -33,8 +37,6 @@ class ApiConfig {
       'Content-Type': 'application/json',
       if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
       // Add more security headers as needed
-      'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
     };
   }
 
