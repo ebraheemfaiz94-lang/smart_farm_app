@@ -10,13 +10,16 @@ class CustomerSupportScreen extends StatelessWidget {
       ),
       drawer: MainDrawer(),
 
-      body: Padding(
+      body: SingleChildScrollView(
         padding: EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
 
-            Icon(Icons.support_agent, size: 80, color: Colors.green),
+            Hero(
+              tag: 'support_icon',
+              child: Icon(Icons.support_agent, size: 80, color: Colors.green),
+            ),
 
             SizedBox(height: 20),
 
@@ -34,21 +37,45 @@ class CustomerSupportScreen extends StatelessWidget {
 
             SizedBox(height: 30),
 
-            Card(
-              child: ListTile(
-                leading: Icon(Icons.phone, color: Colors.green),
-                title: Text("اتصل بنا"),
-                subtitle: Text("772818919"),
+            Semantics(
+              label: "اتصل بنا هاتفياً",
+              button: true,
+              child: Tooltip(
+                message: "بدء مكالمة هاتفية مع الدعم الفني",
+                child: Card(
+                  child: ListTile(
+                    leading: Icon(Icons.phone, color: Colors.green),
+                    title: Text("اتصل بنا"),
+                    subtitle: Text("772818919"),
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text("جاري الاتصال بـ 772818919...")),
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
 
             SizedBox(height: 20),
 
-            Card(
-              child: ListTile(
-                leading: Icon(Icons.message, color: Colors.green),
-                title: Text("واتساب"),
-                subtitle: Text("راسلنا مباشرة"),
+            Semantics(
+              label: "تواصل عبر واتساب",
+              button: true,
+              child: Tooltip(
+                message: "فتح تطبيق واتساب لمراسلة الدعم الفني",
+                child: Card(
+                  child: ListTile(
+                    leading: Icon(Icons.message, color: Colors.green),
+                    title: Text("واتساب"),
+                    subtitle: Text("راسلنا مباشرة"),
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text("جاري فتح واتساب...")),
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
           ],
