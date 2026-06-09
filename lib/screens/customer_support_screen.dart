@@ -6,52 +6,112 @@ class CustomerSupportScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("خدمة العملاء"),
+        title: const Text("خدمة العملاء"),
+        centerTitle: true,
       ),
       drawer: MainDrawer(),
-
-      body: Padding(
-        padding: EdgeInsets.all(20),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-
-            Icon(Icons.support_agent, size: 80, color: Colors.green),
-
-            SizedBox(height: 20),
-
-            Text(
+            const Hero(
+              tag: 'support_icon',
+              child: Icon(Icons.support_agent, size: 80, color: Colors.green),
+            ),
+            const SizedBox(height: 20),
+            const Text(
               "هل تواجه مشكلة؟",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
-
-            SizedBox(height: 10),
-
-            Text(
-              "تواصل معنا وسنساعدك فوراً",
+            const SizedBox(height: 10),
+            const Text(
+              "تواصل معنا وسنساعدك فوراً عبر القنوات المتاحة",
               textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, color: Colors.grey),
             ),
-
-            SizedBox(height: 30),
-
-            Card(
-              child: ListTile(
-                leading: Icon(Icons.phone, color: Colors.green),
-                title: Text("اتصل بنا"),
-                subtitle: Text("772818919"),
-              ),
+            const SizedBox(height: 30),
+            _buildSupportCard(
+              context,
+              icon: Icons.phone,
+              title: "اتصل بنا",
+              subtitle: "772818919",
+              tooltip: "الاتصال المباشر بالدعم الفني",
+              semanticsLabel: "زر الاتصال الهاتفي بالدعم الفني",
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("جاري تحويلك لطلب الاتصال..."),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              },
             ),
-
-            SizedBox(height: 20),
-
-            Card(
-              child: ListTile(
-                leading: Icon(Icons.message, color: Colors.green),
-                title: Text("واتساب"),
-                subtitle: Text("راسلنا مباشرة"),
-              ),
+            const SizedBox(height: 20),
+            _buildSupportCard(
+              context,
+              icon: Icons.message,
+              title: "واتساب",
+              subtitle: "راسلنا مباشرة عبر واتساب",
+              tooltip: "فتح محادثة واتساب مع الدعم الفني",
+              semanticsLabel: "زر المراسلة عبر واتساب",
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("جاري فتح تطبيق واتساب..."),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 40),
+            const Text(
+              "ساعات العمل: 8:00 ص - 10:00 م",
+              style: TextStyle(color: Colors.grey, fontSize: 14),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSupportCard(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String tooltip,
+    required String semanticsLabel,
+    required VoidCallback onTap,
+  }) {
+    return Semantics(
+      label: semanticsLabel,
+      button: true,
+      child: Tooltip(
+        message: tooltip,
+        child: Card(
+          elevation: 2,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: ListTile(
+              leading: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.green.withAlpha(25),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: Colors.green),
+              ),
+              title: Text(
+                title,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(subtitle),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+            ),
+          ),
         ),
       ),
     );
