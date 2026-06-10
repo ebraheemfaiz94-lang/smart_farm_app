@@ -32,11 +32,14 @@ class ApiConfig {
     return {
       'Content-Type': 'application/json',
       if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
-      // Add more security headers as needed
-      'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
+      // Security headers for client-side requests are managed by the platform/browser
+      // but we maintain the auth context here.
     };
   }
+
+  // Security: Network & Payload constraints
+  static const Duration requestTimeout = Duration(seconds: 30);
+  static const int maxUploadSize = 5 * 1024 * 1024; // 5MB
 
   // Helper to validate response status
   static bool isResponseValid(int statusCode) {
