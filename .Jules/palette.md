@@ -5,3 +5,7 @@
 ## 2025-05-14 - [IoT Interaction Feedback]
 **Learning:** Hardware-triggering actions (like starting an irrigation system via ESP32/Firebase) have inherent latency. Without immediate visual feedback (loading spinners), users may double-tap or assume the app is frozen.
 **Action:** Always implement loading states for buttons that trigger asynchronous hardware or backend operations.
+
+## 2025-06-12 - [Mocked Interaction Feedback]
+**Learning:** When direct hardware or system interaction (like launching a dialer or WhatsApp) is unavailable due to dependency constraints or environment limitations, providing immediate visual acknowledgment via SnackBar is significantly better for UX than leaving elements static.
+**Action:** Use localized SnackBar feedback to acknowledge user attempts at system-level actions when the underlying functionality cannot be immediately invoked.
