@@ -123,10 +123,11 @@ class AIEngine {
     try {
       final url = Uri.parse(ApiConfig.aiPredictUrl);
 
-      final response = await http.post(
-        url,
-        headers: ApiConfig.authHeaders,
-        body: jsonEncode({
+      final response = await http
+          .post(
+            url,
+            headers: ApiConfig.authHeaders,
+            body: jsonEncode({
           "N": 90,
           "P": 40,
           "K": 40,
@@ -135,7 +136,7 @@ class AIEngine {
           "ph": 6.5,
           "rainfall": 50,
         }),
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         final data = jsonDecode(response.body);

@@ -10,16 +10,17 @@ class BackendService {
     required double temp,
   }) async {
     try {
-      final response = await http.post(
-        Uri.parse("${ApiConfig.backendBaseUrl}/analyze"),
-        headers: ApiConfig.authHeaders,
-        body: jsonEncode({
+      final response = await http
+          .post(
+            Uri.parse("${ApiConfig.backendBaseUrl}/analyze"),
+            headers: ApiConfig.authHeaders,
+            body: jsonEncode({
           "crop": crop,
           "stage": stage,
           "moisture": moisture,
           "temp": temp,
         }),
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         return jsonDecode(response.body);
