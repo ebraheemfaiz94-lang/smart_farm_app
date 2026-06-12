@@ -10,7 +10,7 @@ import '../screens/smart_dashboard_screen.dart'; // 🔥 الجديد
 import '../screens/history_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/settings_screen.dart';
-import '../screens/support_screen.dart';
+import '../screens/customer_support_screen.dart';
 
 class MainDrawer extends StatelessWidget {
   @override
@@ -70,7 +70,7 @@ class MainDrawer extends StatelessWidget {
           // ⚙️ المستخدم
           item(context, "الحساب", ProfileScreen(), Icons.person, "إدارة الملف الشخصي"),
           item(context, "الإعدادات", SettingsScreen(), Icons.settings, "ضبط إعدادات التطبيق"),
-          item(context, "خدمة العملاء", SupportScreen(), Icons.support_agent, "التواصل مع الدعم الفني"),
+          item(context, "خدمة العملاء", CustomerSupportScreen(), Icons.support_agent, "التواصل مع الدعم الفني"),
         ],
       ),
     );
