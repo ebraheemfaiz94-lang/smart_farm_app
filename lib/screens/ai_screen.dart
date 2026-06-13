@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
+import '../utils/api_config.dart';
 import '../widgets/main_drawer.dart';
 import '../services/plant_disease_service.dart';
 import '../services/ai_engine.dart';
@@ -50,7 +51,6 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
-    double water = result["water"];
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
 
@@ -172,6 +172,18 @@ class _AIScreenState extends State<AIScreen> {
     try {
       final XFile? picked = await picker.pickImage(source: ImageSource.gallery);
       if (picked == null) return;
+
+      // Security: Validate file size before reading into memory
+      final int size = await picked.length();
+      if (size > ApiConfig.maxUploadSize) {
+        messages.add({
+          "sender": "bot",
+          "text":
+              "⚠️ حجم الصورة كبير جداً (${(size / (1024 * 1024)).toStringAsFixed(1)} ميجابايت). الحد الأقصى هو ${ApiConfig.maxUploadSize / (1024 * 1024)} ميجابايت."
+        });
+        setState(() {});
+        return;
+      }
 
       messages.add({"sender": "user", "text": "📸 تم رفع صورة"});
       messages.add({"sender": "bot", "text": "⏳ تحليل..."});
