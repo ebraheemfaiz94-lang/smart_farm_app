@@ -53,31 +53,32 @@ class MainDrawer extends StatelessWidget {
           ),
 
           // 📱 الأساسية
-          item(context, "الرئيسية", HomeScreen(), Icons.home, "الانتقال إلى الصفحة الرئيسية"),
-          item(context, "الإشعارات", NotificationsScreen(), Icons.notifications, "عرض الإشعارات"),
-          item(context, "إدارة المحصول", CropScreen(), Icons.grass, "إدارة المحاصيل والري"),
-          item(context, "متجر القطع", StoreScreen(), Icons.shopping_cart, "تسوق قطع المزرعة الذكية"),
+          item(context, "الرئيسية", () => HomeScreen(), Icons.home, "الانتقال إلى الصفحة الرئيسية"),
+          item(context, "الإشعارات", () => NotificationsScreen(), Icons.notifications, "عرض الإشعارات"),
+          item(context, "إدارة المحصول", () => CropScreen(), Icons.grass, "إدارة المحاصيل والري"),
+          item(context, "متجر القطع", () => StoreScreen(), Icons.shopping_cart, "تسوق قطع المزرعة الذكية"),
 
           Divider(),
 
           // 🤖 الذكاء
-          item(context, "العيادة الذكية", AIScreen(), Icons.psychology, "استشارة الذكاء الاصطناعي للمحاصيل"),
-          item(context, "التحليلات الذكية", SmartDashboardScreen(), Icons.analytics, "عرض تحليلات البيانات المتقدمة"),
-          item(context, "سجل البيانات", HistoryScreen(), Icons.history, "عرض سجل بيانات الحساسات"),
+          item(context, "العيادة الذكية", () => AIScreen(), Icons.psychology, "استشارة الذكاء الاصطناعي للمحاصيل"),
+          item(context, "التحليلات الذكية", () => SmartDashboardScreen(), Icons.analytics, "عرض تحليلات البيانات المتقدمة"),
+          item(context, "سجل البيانات", () => HistoryScreen(), Icons.history, "عرض سجل بيانات الحساسات"),
 
           Divider(),
 
           // ⚙️ المستخدم
-          item(context, "الحساب", ProfileScreen(), Icons.person, "إدارة الملف الشخصي"),
-          item(context, "الإعدادات", SettingsScreen(), Icons.settings, "ضبط إعدادات التطبيق"),
-          item(context, "خدمة العملاء", SupportScreen(), Icons.support_agent, "التواصل مع الدعم الفني"),
+          item(context, "الحساب", () => ProfileScreen(), Icons.person, "إدارة الملف الشخصي"),
+          item(context, "الإعدادات", () => SettingsScreen(), Icons.settings, "ضبط إعدادات التطبيق"),
+          item(context, "خدمة العملاء", () => SupportScreen(), Icons.support_agent, "التواصل مع الدعم الفني"),
         ],
       ),
     );
   }
 
   // 🔁 عنصر تنقل
-  Widget item(BuildContext context, String title, Widget page, IconData icon, String tooltip) {
+  // Bolt: Use lazy instantiation for screens to prevent redundant widget creation during drawer builds
+  Widget item(BuildContext context, String title, Widget Function() builder, IconData icon, String tooltip) {
     return Semantics(
       label: title,
       hint: tooltip,
@@ -90,7 +91,7 @@ class MainDrawer extends StatelessWidget {
             Navigator.pop(context);
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (_) => page),
+              MaterialPageRoute(builder: (_) => builder()),
             );
           },
         ),
