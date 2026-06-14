@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../utils/api_config.dart';
@@ -135,7 +136,7 @@ class AIEngine {
           "ph": 6.5,
           "rainfall": 50,
         }),
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         final data = jsonDecode(response.body);
@@ -143,6 +144,8 @@ class AIEngine {
       } else {
         return "خطأ في السيرفر";
       }
+    } on TimeoutException {
+      return "انتهت مهلة الاتصال";
     } catch (e) {
       return "فشل الاتصال";
     }
