@@ -1,5 +1,6 @@
 // 🔥 استيرادات + Hybrid AI
 import 'dart:io';
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -13,6 +14,7 @@ import '../services/plant_disease_service.dart';
 import '../services/ai_engine.dart';
 import '../services/hybrid_ai_service.dart';
 import '../providers/farm_provider.dart';
+import '../utils/api_config.dart';
 
 class AIScreen extends StatefulWidget {
   @override
@@ -50,7 +52,7 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
-    double water = result["water"];
+    // double water = result["water"]; // Unused in AI Screen
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
 
@@ -119,7 +121,7 @@ class _AIScreenState extends State<AIScreen> {
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
 
-      final response = await http.get(Uri.parse(url));
+      final response = await http.get(Uri.parse(url)).timeout(ApiConfig.requestTimeout);
       final data = jsonDecode(response.body);
       final weather = data["current_weather"];
 
@@ -133,7 +135,10 @@ class _AIScreenState extends State<AIScreen> {
 
       setState(() {});
     } catch (e) {
-      messages.add({"sender": "bot","text": "❌ فشل"});
+      messages.add({
+        "sender": "bot",
+        "text": e is TimeoutException ? "❌ انتهت مهلة طلب الطقس" : "❌ فشل جلب الطقس"
+      });
       setState(() {});
     }
   }
@@ -172,6 +177,17 @@ class _AIScreenState extends State<AIScreen> {
     try {
       final XFile? picked = await picker.pickImage(source: ImageSource.gallery);
       if (picked == null) return;
+
+      // Security: Validate file size before reading into memory
+      final int fileSize = await picked.length();
+      if (fileSize > ApiConfig.maxUploadSize) {
+        messages.add({
+          "sender": "bot",
+          "text": "❌ حجم الصورة كبير جداً (الأقصى ${ApiConfig.maxUploadSize / (1024 * 1024)} ميجابايت)"
+        });
+        setState(() {});
+        return;
+      }
 
       messages.add({"sender": "user", "text": "📸 تم رفع صورة"});
       messages.add({"sender": "bot", "text": "⏳ تحليل..."});
@@ -293,9 +309,11 @@ class _AIScreenState extends State<AIScreen> {
                 Expanded(
                   child: TextField(
                     controller: controller,
+                    maxLength: 500, // Security: Limit input length to prevent large payload DoS
                     decoration: InputDecoration(
                       hintText: "اسأل AI...",
                       border: OutlineInputBorder(),
+                      counterText: "", // Hide the counter for a cleaner look
                     ),
                   ),
                 ),
