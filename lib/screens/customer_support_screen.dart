@@ -35,20 +35,44 @@ class CustomerSupportScreen extends StatelessWidget {
             SizedBox(height: 30),
 
             Card(
-              child: ListTile(
-                leading: Icon(Icons.phone, color: Colors.green),
-                title: Text("اتصل بنا"),
-                subtitle: Text("772818919"),
+              child: Tooltip(
+                message: "بدء مكالمة هاتفية مع الدعم",
+                child: Semantics(
+                  label: "اتصل بنا",
+                  hint: "اضغط للاتصال بالدعم الفني",
+                  child: ListTile(
+                    leading: Icon(Icons.phone, color: Colors.green),
+                    title: Text("اتصل بنا"),
+                    subtitle: Text("772818919"),
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text("جاري الاتصال بـ 772818919...")),
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
 
             SizedBox(height: 20),
 
             Card(
-              child: ListTile(
-                leading: Icon(Icons.message, color: Colors.green),
-                title: Text("واتساب"),
-                subtitle: Text("راسلنا مباشرة"),
+              child: Tooltip(
+                message: "فتح محادثة واتساب",
+                child: Semantics(
+                  label: "واتساب",
+                  hint: "اضغط لمراسلتنا على واتساب",
+                  child: ListTile(
+                    leading: Icon(Icons.message, color: Colors.green),
+                    title: Text("واتساب"),
+                    subtitle: Text("راسلنا مباشرة"),
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text("جاري فتح واتساب...")),
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
           ],
