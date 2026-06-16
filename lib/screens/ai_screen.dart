@@ -50,7 +50,7 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
-    double water = result["water"];
+    // double water = result["water"];
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
 
