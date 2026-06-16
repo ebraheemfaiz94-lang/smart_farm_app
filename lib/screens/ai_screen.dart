@@ -50,7 +50,7 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
-    double water = result["water"];
+    // double water = result["water"]; // Bolt: Removed unused variable to clean up lint warnings
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
 
