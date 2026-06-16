@@ -148,14 +148,14 @@ class SmartDashboardScreen extends StatelessWidget {
             Selector<FarmProvider, List<Map<String, dynamic>>>(
               selector: (_, farm) => farm.history,
               builder: (context, history, _) {
-                // Bolt: Reverse history once outside the builder to avoid O(N^2)
-                final reversedHistory = history.reversed.toList();
                 return ListView.builder(
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
-                  itemCount: reversedHistory.length,
+                  itemCount: history.length,
                   itemBuilder: (context, index) {
-                    final item = reversedHistory[index];
+                    // Bolt: Use O(1) reverse indexing to show latest items first
+                    // avoiding the O(N) memory and CPU cost of .reversed.toList()
+                    final item = history[history.length - 1 - index];
                     return Card(
                       child: ListTile(
                         title: Text("🚿 ${item["decision"]}"),
