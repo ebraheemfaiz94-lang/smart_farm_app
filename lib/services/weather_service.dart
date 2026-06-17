@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'package:http/http.dart' as http;
 import '../utils/api_config.dart';
 
@@ -8,7 +9,7 @@ class WeatherService {
       final url = Uri.parse(
           "https://api.open-meteo.com/v1/forecast?latitude=15.35&longitude=44.20&current=temperature_2m,relative_humidity_2m,windspeed_10m,shortwave_radiation");
 
-      final response = await http.get(url);
+      final response = await http.get(url).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         final body = jsonDecode(response.body);
@@ -22,6 +23,8 @@ class WeatherService {
           };
         }
       }
+      return _defaultData();
+    } on TimeoutException {
       return _defaultData();
     } catch (e) {
       return _defaultData();

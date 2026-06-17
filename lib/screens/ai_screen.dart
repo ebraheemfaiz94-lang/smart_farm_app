@@ -13,6 +13,7 @@ import '../services/plant_disease_service.dart';
 import '../services/ai_engine.dart';
 import '../services/hybrid_ai_service.dart';
 import '../providers/farm_provider.dart';
+import '../utils/api_config.dart';
 
 class AIScreen extends StatefulWidget {
   @override
@@ -50,7 +51,6 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
-    double water = result["water"];
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
 
@@ -173,6 +173,21 @@ class _AIScreenState extends State<AIScreen> {
       final XFile? picked = await picker.pickImage(source: ImageSource.gallery);
       if (picked == null) return;
 
+      // Security: Validate file size before reading into memory
+      final int fileSize = await picked.length();
+      if (fileSize > ApiConfig.maxUploadSize) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                  "❌ حجم الصورة كبير جداً. الحد الأقصى هو ${ApiConfig.maxUploadSize / (1024 * 1024)} ميجابايت"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+
       messages.add({"sender": "user", "text": "📸 تم رفع صورة"});
       messages.add({"sender": "bot", "text": "⏳ تحليل..."});
       setState(() {});
@@ -293,9 +308,11 @@ class _AIScreenState extends State<AIScreen> {
                 Expanded(
                   child: TextField(
                     controller: controller,
+                    maxLength: 500,
                     decoration: InputDecoration(
                       hintText: "اسأل AI...",
                       border: OutlineInputBorder(),
+                      counterText: "",
                     ),
                   ),
                 ),
