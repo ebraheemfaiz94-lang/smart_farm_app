@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../utils/api_config.dart';
@@ -123,19 +124,21 @@ class AIEngine {
     try {
       final url = Uri.parse(ApiConfig.aiPredictUrl);
 
-      final response = await http.post(
-        url,
-        headers: ApiConfig.authHeaders,
-        body: jsonEncode({
-          "N": 90,
-          "P": 40,
-          "K": 40,
-          "temperature": temp,
-          "humidity": moisture,
-          "ph": 6.5,
-          "rainfall": 50,
-        }),
-      );
+      final response = await http
+          .post(
+            url,
+            headers: ApiConfig.authHeaders,
+            body: jsonEncode({
+              "N": 90,
+              "P": 40,
+              "K": 40,
+              "temperature": temp,
+              "humidity": moisture,
+              "ph": 6.5,
+              "rainfall": 50,
+            }),
+          )
+          .timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         final data = jsonDecode(response.body);
