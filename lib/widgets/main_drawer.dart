@@ -19,7 +19,6 @@ class MainDrawer extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-
           // 🔰 الهيدر
           DrawerHeader(
             decoration: BoxDecoration(
@@ -29,7 +28,7 @@ class MainDrawer extends StatelessWidget {
                 end: Alignment.bottomRight,
               ),
             ),
-            child: Column(
+            child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -53,31 +52,42 @@ class MainDrawer extends StatelessWidget {
           ),
 
           // 📱 الأساسية
-          item(context, "الرئيسية", HomeScreen(), Icons.home, "الانتقال إلى الصفحة الرئيسية"),
-          item(context, "الإشعارات", NotificationsScreen(), Icons.notifications, "عرض الإشعارات"),
-          item(context, "إدارة المحصول", CropScreen(), Icons.grass, "إدارة المحاصيل والري"),
-          item(context, "متجر القطع", StoreScreen(), Icons.shopping_cart, "تسوق قطع المزرعة الذكية"),
+          item(context, "الرئيسية", () => HomeScreen(), Icons.home,
+              "الانتقال إلى الصفحة الرئيسية"),
+          item(context, "الإشعارات", () => NotificationsScreen(),
+              Icons.notifications, "عرض الإشعارات"),
+          item(context, "إدارة المحصول", () => CropScreen(), Icons.grass,
+              "إدارة المحاصيل والري"),
+          item(context, "متجر القطع", () => StoreScreen(), Icons.shopping_cart,
+              "تسوق قطع المزرعة الذكية"),
 
-          Divider(),
+          const Divider(),
 
           // 🤖 الذكاء
-          item(context, "العيادة الذكية", AIScreen(), Icons.psychology, "استشارة الذكاء الاصطناعي للمحاصيل"),
-          item(context, "التحليلات الذكية", SmartDashboardScreen(), Icons.analytics, "عرض تحليلات البيانات المتقدمة"),
-          item(context, "سجل البيانات", HistoryScreen(), Icons.history, "عرض سجل بيانات الحساسات"),
+          item(context, "العيادة الذكية", () => AIScreen(), Icons.psychology,
+              "استشارة الذكاء الاصطناعي للمحاصيل"),
+          item(context, "التحليلات الذكية", () => SmartDashboardScreen(),
+              Icons.analytics, "عرض تحليلات البيانات المتقدمة"),
+          item(context, "سجل البيانات", () => HistoryScreen(), Icons.history,
+              "عرض سجل بيانات الحساسات"),
 
-          Divider(),
+          const Divider(),
 
           // ⚙️ المستخدم
-          item(context, "الحساب", ProfileScreen(), Icons.person, "إدارة الملف الشخصي"),
-          item(context, "الإعدادات", SettingsScreen(), Icons.settings, "ضبط إعدادات التطبيق"),
-          item(context, "خدمة العملاء", SupportScreen(), Icons.support_agent, "التواصل مع الدعم الفني"),
+          item(context, "الحساب", () => ProfileScreen(), Icons.person,
+              "إدارة الملف الشخصي"),
+          item(context, "الإعدادات", () => SettingsScreen(), Icons.settings,
+              "ضبط إعدادات التطبيق"),
+          item(context, "خدمة العملاء", () => SupportScreen(),
+              Icons.support_agent, "التواصل مع الدعم الفني"),
         ],
       ),
     );
   }
 
   // 🔁 عنصر تنقل
-  Widget item(BuildContext context, String title, Widget page, IconData icon, String tooltip) {
+  Widget item(BuildContext context, String title, Widget Function() pageBuilder,
+      IconData icon, String tooltip) {
     return Semantics(
       label: title,
       hint: tooltip,
@@ -90,7 +100,7 @@ class MainDrawer extends StatelessWidget {
             Navigator.pop(context);
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (_) => page),
+              MaterialPageRoute(builder: (_) => pageBuilder()),
             );
           },
         ),
