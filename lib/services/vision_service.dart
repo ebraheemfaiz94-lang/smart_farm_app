@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:async';
 import 'package:http/http.dart' as http;
 import '../utils/api_config.dart';
 
@@ -17,7 +18,7 @@ class VisionService {
         await http.MultipartFile.fromPath('file', image.path),
       );
 
-      var response = await request.send();
+      var response = await request.send().timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         final res = await response.stream.bytesToString();
