@@ -1,6 +1,7 @@
 // 🔥 استيرادات + Hybrid AI
 import 'dart:io';
 import 'dart:convert';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
@@ -13,6 +14,7 @@ import '../services/plant_disease_service.dart';
 import '../services/ai_engine.dart';
 import '../services/hybrid_ai_service.dart';
 import '../providers/farm_provider.dart';
+import '../utils/api_config.dart';
 
 class AIScreen extends StatefulWidget {
   @override
@@ -50,7 +52,6 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
-    double water = result["water"];
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
 
@@ -109,7 +110,6 @@ class _AIScreenState extends State<AIScreen> {
   // ==============================
   Future<void> getWeather() async {
     try {
-
       if (currentLat == null) await testLocation();
       if (currentLat == null) return;
 
@@ -119,7 +119,10 @@ class _AIScreenState extends State<AIScreen> {
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
 
-      final response = await http.get(Uri.parse(url));
+      final response = await http
+          .get(Uri.parse(url))
+          .timeout(ApiConfig.requestTimeout); // Security: Centralized timeout
+
       final data = jsonDecode(response.body);
       final weather = data["current_weather"];
 
@@ -132,8 +135,13 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+    } on TimeoutException {
+      if (messages.isNotEmpty) messages.removeLast();
+      messages.add({"sender": "bot", "text": "⚠️ انتهت مهلة طلب الطقس"});
+      setState(() {});
     } catch (e) {
-      messages.add({"sender": "bot","text": "❌ فشل"});
+      if (messages.isNotEmpty) messages.removeLast();
+      messages.add({"sender": "bot", "text": "❌ فشل في جلب بيانات الطقس"});
       setState(() {});
     }
   }
@@ -173,7 +181,20 @@ class _AIScreenState extends State<AIScreen> {
       final XFile? picked = await picker.pickImage(source: ImageSource.gallery);
       if (picked == null) return;
 
-      messages.add({"sender": "user", "text": "📸 تم رفع صورة"});
+      // Security: Payload size validation before reading into memory (DoS prevention)
+      final int fileSize = await picked.length();
+      if (fileSize > ApiConfig.maxUploadSize) {
+        messages.add({"sender": "user", "text": "📸 تم اختيار صورة"});
+        messages.add({
+          "sender": "bot",
+          "text":
+              "⚠️ حجم الصورة كبير جداً (الحد الأقصى ${ApiConfig.maxUploadSize / (1024 * 1024)} ميجابايت)"
+        });
+        setState(() {});
+        return;
+      }
+
+      messages.add({"sender": "user", "text": "📸 تم اختيار صورة"});
       messages.add({"sender": "bot", "text": "⏳ تحليل..."});
       setState(() {});
 
@@ -293,9 +314,11 @@ class _AIScreenState extends State<AIScreen> {
                 Expanded(
                   child: TextField(
                     controller: controller,
+                    maxLength: 500, // Security: Input length limit
                     decoration: InputDecoration(
                       hintText: "اسأل AI...",
                       border: OutlineInputBorder(),
+                      counterText: "", // Hide counter for cleaner UI
                     ),
                   ),
                 ),
