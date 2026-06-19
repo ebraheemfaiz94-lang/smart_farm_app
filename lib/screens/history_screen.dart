@@ -5,14 +5,15 @@ import '../widgets/main_drawer.dart';
 import '../providers/farm_provider.dart';
 
 class HistoryScreen extends StatelessWidget {
+  const HistoryScreen({super.key});
 
-  Color getColor(String status) {
+  static Color getColor(String status) {
     if (status == "خطر") return Colors.red;
     if (status == "تحذير") return Colors.orange;
     return Colors.green;
   }
 
-  String getStatus(double moisture, double salinity) {
+  static String getStatus(double moisture, double salinity) {
     if (moisture < 30 || salinity > 3) return "خطر";
     if (moisture < 40 || salinity > 2) return "تحذير";
     return "جيدة";
@@ -20,26 +21,25 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    final farm = Provider.of<FarmProvider>(context);
-
     return Scaffold(
       appBar: AppBar(
-        title: Text("📅 سجل البيانات"),
+        title: const Text("📅 سجل البيانات"),
         centerTitle: true,
       ),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
+      body: Selector<FarmProvider, List<Map<String, dynamic>>>(
+        selector: (_, farm) => farm.history,
+        builder: (context, history, _) {
+          return history.isEmpty
+              ? const Center(child: Text("لا توجد بيانات بعد"))
+              : ListView.builder(
+                  padding: const EdgeInsets.all(12),
+                  itemCount: history.length,
+                  itemBuilder: (context, index) {
+                    // Bolt: O(1) reverse access to show most recent data first
+                    final item = history[history.length - 1 - index];
 
-      body: farm.history.isEmpty
-          ? Center(child: Text("لا توجد بيانات بعد"))
-          : ListView.builder(
-              padding: EdgeInsets.all(12),
-              itemCount: farm.history.length,
-              itemBuilder: (context, index) {
-
-                final item = farm.history[index];
-
-                double moisture = item["moisture"];
+                    double moisture = item["moisture"];
                 double salinity = item["salinity"];
                 double temp = item["temp"];
                 double water = item["water"];
@@ -83,7 +83,9 @@ class HistoryScreen extends StatelessWidget {
                   ),
                 );
               },
-            ),
+            );
+        },
+      ),
     );
   }
 }
