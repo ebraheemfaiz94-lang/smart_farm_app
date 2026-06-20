@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'package:http/http.dart' as http;
 import '../utils/api_config.dart';
 
@@ -19,13 +20,15 @@ class BackendService {
           "moisture": moisture,
           "temp": temp,
         }),
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         return jsonDecode(response.body);
       } else {
         return {"error": "Server returned ${response.statusCode}"};
       }
+    } on TimeoutException {
+      return {"error": "Connection timeout"};
     } catch (e) {
       return {"error": "Connection failed"};
     }
