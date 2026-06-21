@@ -1,5 +1,6 @@
 // 🔥 استيرادات + Hybrid AI
 import 'dart:io';
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -12,6 +13,7 @@ import '../widgets/main_drawer.dart';
 import '../services/plant_disease_service.dart';
 import '../services/ai_engine.dart';
 import '../services/hybrid_ai_service.dart';
+import '../utils/api_config.dart';
 import '../providers/farm_provider.dart';
 
 class AIScreen extends StatefulWidget {
@@ -119,11 +121,13 @@ class _AIScreenState extends State<AIScreen> {
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
 
-      final response = await http.get(Uri.parse(url));
+      final response = await http.get(Uri.parse(url)).timeout(ApiConfig.requestTimeout);
       final data = jsonDecode(response.body);
       final weather = data["current_weather"];
 
-      messages.removeLast();
+      if (messages.isNotEmpty && messages.last["text"] == "⏳ تحليل الطقس...") {
+        messages.removeLast();
+      }
       messages.add({
         "sender": "bot",
         "text":
@@ -132,7 +136,16 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+    } on TimeoutException {
+      if (messages.isNotEmpty && messages.last["text"] == "⏳ تحليل الطقس...") {
+        messages.removeLast();
+      }
+      messages.add({"sender": "bot", "text": "❌ انتهت مهلة طلب بيانات الطقس"});
+      setState(() {});
     } catch (e) {
+      if (messages.isNotEmpty && messages.last["text"] == "⏳ تحليل الطقس...") {
+        messages.removeLast();
+      }
       messages.add({"sender": "bot","text": "❌ فشل"});
       setState(() {});
     }
@@ -154,12 +167,16 @@ class _AIScreenState extends State<AIScreen> {
     try {
       String reply = await askAI(text);
 
-      messages.removeLast();
+      if (messages.isNotEmpty && messages.last["text"] == "⏳ AI يفكر...") {
+        messages.removeLast();
+      }
       messages.add({"sender": "bot", "text": reply});
       setState(() {});
 
     } catch (e) {
-      messages.removeLast();
+      if (messages.isNotEmpty && messages.last["text"] == "⏳ AI يفكر...") {
+        messages.removeLast();
+      }
       messages.add({"sender": "bot", "text": "❌ خطأ"});
       setState(() {});
     }
@@ -195,7 +212,9 @@ class _AIScreenState extends State<AIScreen> {
         newIrrigation: farm.irrigationType,
       );
 
-      messages.removeLast();
+      if (messages.isNotEmpty && messages.last["text"] == "⏳ تحليل...") {
+        messages.removeLast();
+      }
       messages.add({
         "sender": "bot",
         "text":
@@ -204,6 +223,9 @@ class _AIScreenState extends State<AIScreen> {
 
       setState(() {});
     } catch (e) {
+      if (messages.isNotEmpty && messages.last["text"] == "⏳ تحليل...") {
+        messages.removeLast();
+      }
       messages.add({"sender": "bot", "text": "❌ فشل"});
       setState(() {});
     }
@@ -293,9 +315,11 @@ class _AIScreenState extends State<AIScreen> {
                 Expanded(
                   child: TextField(
                     controller: controller,
+                    maxLength: 500,
                     decoration: InputDecoration(
                       hintText: "اسأل AI...",
                       border: OutlineInputBorder(),
+                      counterText: "",
                     ),
                   ),
                 ),
