@@ -38,6 +38,9 @@ class ApiConfig {
     };
   }
 
+  // Security: Global request timeout
+  static const Duration requestTimeout = Duration(seconds: 30);
+
   // Helper to validate response status
   static bool isResponseValid(int statusCode) {
     return statusCode >= 200 && statusCode < 300;

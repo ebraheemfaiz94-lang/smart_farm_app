@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../utils/api_config.dart';
@@ -10,7 +11,7 @@ class SensorService {
       final response = await http.get(
         url,
         headers: ApiConfig.authHeaders,
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         return json.decode(response.body);
@@ -18,6 +19,11 @@ class SensorService {
         // Security: Log minimal info, don't leak server details
         throw Exception("Failed to load sensor data: ${response.statusCode}");
       }
+    } on TimeoutException {
+      return {
+        "error": true,
+        "message": "⚠️ انتهت مهلة طلب بيانات المستشعرات",
+      };
     } catch (e) {
       // Security: Handle connection errors gracefully without leaking stack traces
       return {
