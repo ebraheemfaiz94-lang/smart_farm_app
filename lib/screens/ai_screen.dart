@@ -1,5 +1,6 @@
 // 🔥 استيرادات + Hybrid AI
 import 'dart:io';
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -13,6 +14,7 @@ import '../services/plant_disease_service.dart';
 import '../services/ai_engine.dart';
 import '../services/hybrid_ai_service.dart';
 import '../providers/farm_provider.dart';
+import '../utils/api_config.dart';
 
 class AIScreen extends StatefulWidget {
   @override
@@ -50,7 +52,6 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
-    double water = result["water"];
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
 
@@ -119,7 +120,7 @@ class _AIScreenState extends State<AIScreen> {
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
 
-      final response = await http.get(Uri.parse(url));
+      final response = await http.get(Uri.parse(url)).timeout(ApiConfig.requestTimeout);
       final data = jsonDecode(response.body);
       final weather = data["current_weather"];
 
@@ -132,8 +133,13 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+    } on TimeoutException {
+      messages.removeLast();
+      messages.add({"sender": "bot", "text": "❌ انتهت مهلة طلب الطقس"});
+      setState(() {});
     } catch (e) {
-      messages.add({"sender": "bot","text": "❌ فشل"});
+      messages.removeLast();
+      messages.add({"sender": "bot","text": "❌ فشل جلب بيانات الطقس"});
       setState(() {});
     }
   }
@@ -293,9 +299,11 @@ class _AIScreenState extends State<AIScreen> {
                 Expanded(
                   child: TextField(
                     controller: controller,
+                    maxLength: 500,
                     decoration: InputDecoration(
                       hintText: "اسأل AI...",
                       border: OutlineInputBorder(),
+                      counterText: "",
                     ),
                   ),
                 ),
