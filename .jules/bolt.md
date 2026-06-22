@@ -1,0 +1,3 @@
+## 2025-05-14 - Optimized Rebuilds with Selector and Collection Equality
+**Learning:** In Flutter apps using the `provider` package, broad `Provider.of` calls in `build` methods can cause expensive, frequent rebuilds on every change (e.g., sensor data updates every 8s). Using `Selector` is only effective for collections (Lists/Maps) if you use a data class with a proper equality check (like `listEquals`) to ensure the `Selector` only rebuilds when the *content* of the list changes, not just its reference.
+**Action:** Always encapsulate calculated collection states (like lists of alerts or history) into a dedicated data class and implement `operator ==` using `listEquals` when using `Selector` to optimize UI performance on data-heavy screens.

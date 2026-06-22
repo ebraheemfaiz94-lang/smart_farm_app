@@ -8,7 +8,7 @@ class CustomerSupportScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text("خدمة العملاء"),
       ),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
 
       body: Padding(
         padding: EdgeInsets.all(20),
