@@ -125,7 +125,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // Bolt: Optimized with targeted rebuilds using Selector
     return Scaffold(
       appBar: AppBar(title: Text("🚀 Smart Farm Dashboard")),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(12),
         child: Column(

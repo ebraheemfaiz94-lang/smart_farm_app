@@ -13,6 +13,8 @@ import '../screens/settings_screen.dart';
 import '../screens/support_screen.dart';
 
 class MainDrawer extends StatelessWidget {
+  const MainDrawer({super.key}); // Bolt: Added const constructor for better performance
+
   @override
   Widget build(BuildContext context) {
     return Drawer(
@@ -33,9 +35,9 @@ class MainDrawer extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Icon(Icons.agriculture, color: Colors.white, size: 40),
-                SizedBox(height: 10),
-                Text(
+                const Icon(Icons.agriculture, color: Colors.white, size: 40),
+                const SizedBox(height: 10),
+                const Text(
                   "Farm Smart",
                   style: TextStyle(
                     color: Colors.white,
@@ -43,8 +45,8 @@ class MainDrawer extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(height: 5),
-                Text(
+                const SizedBox(height: 5),
+                const Text(
                   "نظام إدارة المزرعة الذكي",
                   style: TextStyle(color: Colors.white70),
                 ),
@@ -58,14 +60,14 @@ class MainDrawer extends StatelessWidget {
           item(context, "إدارة المحصول", CropScreen(), Icons.grass, "إدارة المحاصيل والري"),
           item(context, "متجر القطع", StoreScreen(), Icons.shopping_cart, "تسوق قطع المزرعة الذكية"),
 
-          Divider(),
+          const Divider(),
 
           // 🤖 الذكاء
           item(context, "العيادة الذكية", AIScreen(), Icons.psychology, "استشارة الذكاء الاصطناعي للمحاصيل"),
           item(context, "التحليلات الذكية", SmartDashboardScreen(), Icons.analytics, "عرض تحليلات البيانات المتقدمة"),
           item(context, "سجل البيانات", HistoryScreen(), Icons.history, "عرض سجل بيانات الحساسات"),
 
-          Divider(),
+          const Divider(),
 
           // ⚙️ المستخدم
           item(context, "الحساب", ProfileScreen(), Icons.person, "إدارة الملف الشخصي"),
