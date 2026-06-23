@@ -1,6 +1,7 @@
 // 🔥 استيرادات + Hybrid AI
 import 'dart:io';
 import 'dart:convert';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
@@ -50,7 +51,6 @@ class _AIScreenState extends State<AIScreen> {
     );
 
     String decision = result["decision"];
-    double water = result["water"];
     double predicted = result["predicted"];
     String aiDecision = result["aiDecision"];
 
@@ -119,7 +119,10 @@ class _AIScreenState extends State<AIScreen> {
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
 
-      final response = await http.get(Uri.parse(url));
+      final response = await http
+          .get(Uri.parse(url))
+          .timeout(const Duration(seconds: 15)); // Weather is non-critical, shorter timeout
+
       final data = jsonDecode(response.body);
       final weather = data["current_weather"];
 
@@ -132,8 +135,13 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+    } on TimeoutException {
+      messages.removeLast();
+      messages.add({"sender": "bot", "text": "⏳ انتهت مهلة طلب الطقس"});
+      setState(() {});
     } catch (e) {
-      messages.add({"sender": "bot","text": "❌ فشل"});
+      messages.removeLast();
+      messages.add({"sender": "bot", "text": "❌ فشل"});
       setState(() {});
     }
   }
@@ -293,8 +301,10 @@ class _AIScreenState extends State<AIScreen> {
                 Expanded(
                   child: TextField(
                     controller: controller,
+                    maxLength: 500,
                     decoration: InputDecoration(
                       hintText: "اسأل AI...",
+                      counterText: "",
                       border: OutlineInputBorder(),
                     ),
                   ),
