@@ -1,4 +1,5 @@
 // 🔥 استيرادات + Hybrid AI
+import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
 import '../widgets/main_drawer.dart';
+import '../utils/api_config.dart';
 import '../services/plant_disease_service.dart';
 import '../services/ai_engine.dart';
 import '../services/hybrid_ai_service.dart';
@@ -119,11 +121,14 @@ class _AIScreenState extends State<AIScreen> {
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
 
-      final response = await http.get(Uri.parse(url));
+      final response =
+          await http.get(Uri.parse(url)).timeout(ApiConfig.requestTimeout);
       final data = jsonDecode(response.body);
       final weather = data["current_weather"];
 
-      messages.removeLast();
+      if (messages.isNotEmpty && messages.last["text"] == "⏳ تحليل الطقس...") {
+        messages.removeLast();
+      }
       messages.add({
         "sender": "bot",
         "text":
@@ -132,8 +137,17 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+    } on TimeoutException {
+      if (messages.isNotEmpty && messages.last["text"] == "⏳ تحليل الطقس...") {
+        messages.removeLast();
+      }
+      messages.add({"sender": "bot", "text": "❌ انتهت مهلة الاتصال بالطقس"});
+      setState(() {});
     } catch (e) {
-      messages.add({"sender": "bot","text": "❌ فشل"});
+      if (messages.isNotEmpty && messages.last["text"] == "⏳ تحليل الطقس...") {
+        messages.removeLast();
+      }
+      messages.add({"sender": "bot", "text": "❌ فشل"});
       setState(() {});
     }
   }

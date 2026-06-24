@@ -1,4 +1,7 @@
 class ApiConfig {
+  // Security: Centralized timeout for all network requests
+  static const Duration requestTimeout = Duration(seconds: 30);
+
   // Base URLs for different services
   static const String sensorBaseUrl = String.fromEnvironment(
     'SENSOR_API_URL',
