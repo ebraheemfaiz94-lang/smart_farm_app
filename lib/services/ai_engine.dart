@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'dart:convert';
+import 'dart:async';
 import 'package:http/http.dart' as http;
 import '../utils/api_config.dart';
 
@@ -135,7 +136,7 @@ class AIEngine {
           "ph": 6.5,
           "rainfall": 50,
         }),
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         final data = jsonDecode(response.body);
