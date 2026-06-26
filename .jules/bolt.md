@@ -1,0 +1,3 @@
+## 2025-01-24 - Selector with Semantic Equality for Notifications
+**Learning:** In Flutter apps using `Provider`, screens with complex derived state (like sorting/filtering alerts) rebuild unnecessarily on every provider notification. Using `Selector` alone isn't enough if the selector returns a new list reference every time, as standard equality will fail.
+**Action:** Always encapsulate complex derived state into a data class that implements `operator ==` (using `listEquals` for collections) and `Object.hashAll` for `hashCode`. This ensures the `Selector` only triggers a rebuild when the semantic content actually changes.
