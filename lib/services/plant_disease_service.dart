@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'package:http/http.dart' as http;
 import '../utils/api_config.dart';
 
@@ -9,7 +10,7 @@ class PlantDiseaseService {
         Uri.parse("${ApiConfig.plantDiseaseBaseUrl}/analyze"),
         headers: ApiConfig.authHeaders,
         body: jsonEncode({"image": base64Image}),
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         // 🔥🔥🔥 حل مشكلة العربي هنا

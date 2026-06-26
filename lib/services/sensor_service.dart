@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'package:http/http.dart' as http;
 import '../utils/api_config.dart';
 
@@ -10,7 +11,7 @@ class SensorService {
       final response = await http.get(
         url,
         headers: ApiConfig.authHeaders,
-      );
+      ).timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         return json.decode(response.body);
