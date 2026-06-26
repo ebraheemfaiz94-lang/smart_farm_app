@@ -1,24 +1,94 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 
 import '../widgets/main_drawer.dart';
 import '../providers/farm_provider.dart';
 
 class NotificationsScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    // Bolt: Optimized with Selector and semantic equality to prevent O(N) calculations and rebuilds every 8s
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("🔔 الإشعارات الذكية"),
+        centerTitle: true,
+      ),
+      drawer: MainDrawer(),
+      body: Selector<FarmProvider, _AlertsData>(
+        selector: (_, farm) => _AlertsData(farm: farm),
+        builder: (context, data, _) {
+          final alerts = data.alerts;
+          return ListView.builder(
+            itemCount: alerts.length,
+            itemBuilder: (context, index) {
+              final alert = alerts[index];
+              return Card(
+                margin: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                elevation: 4,
+                child: ListTile(
+                  leading: Icon(Icons.warning, color: alert.color),
+                  title: Text(
+                    alert.title,
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Text(alert.desc),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
 
-  List<Map<String, dynamic>> generateAlerts(FarmProvider farm) {
+// Bolt: Data classes for optimized Selector rebuilds
 
-    List<Map<String, dynamic>> alerts = [];
+class _Alert {
+  final String title;
+  final String desc;
+  final Color color;
+  final int priority;
+
+  _Alert({
+    required this.title,
+    required this.desc,
+    required this.color,
+    required this.priority,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is _Alert &&
+          runtimeType == other.runtimeType &&
+          title == other.title &&
+          desc == other.desc &&
+          color == other.color &&
+          priority == other.priority;
+
+  @override
+  int get hashCode => Object.hash(title, desc, color, priority);
+}
+
+class _AlertsData {
+  final List<_Alert> alerts;
+
+  _AlertsData({required FarmProvider farm}) : alerts = _generate(farm);
+
+  static List<_Alert> _generate(FarmProvider farm) {
+    List<_Alert> alerts = [];
     Set<String> added = {};
 
     void addAlert(String title, String desc, Color color, int priority) {
       if (!added.contains(title)) {
-        alerts.add({
-          "title": title,
-          "desc": desc,
-          "color": color,
-          "priority": priority,
-        });
+        alerts.add(_Alert(
+          title: title,
+          desc: desc,
+          color: color,
+          priority: priority,
+        ));
         added.add(title);
       }
     }
@@ -105,44 +175,18 @@ class NotificationsScreen extends StatelessWidget {
     }
 
     // 🔥 ترتيب حسب الأهمية
-    alerts.sort((a, b) => b["priority"].compareTo(a["priority"]));
+    alerts.sort((a, b) => b.priority.compareTo(a.priority));
 
     return alerts;
   }
 
   @override
-  Widget build(BuildContext context) {
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is _AlertsData &&
+          runtimeType == other.runtimeType &&
+          listEquals(alerts, other.alerts);
 
-    final farm = Provider.of<FarmProvider>(context);
-    final alerts = generateAlerts(farm);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text("🔔 الإشعارات الذكية"),
-        centerTitle: true,
-      ),
-      drawer: MainDrawer(),
-
-      body: ListView.builder(
-        itemCount: alerts.length,
-        itemBuilder: (context, index) {
-
-          final alert = alerts[index];
-
-          return Card(
-            margin: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            elevation: 4,
-            child: ListTile(
-              leading: Icon(Icons.warning, color: alert["color"]),
-              title: Text(
-                alert["title"],
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Text(alert["desc"]),
-            ),
-          );
-        },
-      ),
-    );
-  }
+  @override
+  int get hashCode => Object.hashAll(alerts);
 }
