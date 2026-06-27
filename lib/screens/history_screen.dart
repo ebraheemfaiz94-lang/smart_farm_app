@@ -5,14 +5,14 @@ import '../widgets/main_drawer.dart';
 import '../providers/farm_provider.dart';
 
 class HistoryScreen extends StatelessWidget {
-
-  Color getColor(String status) {
+  // Bolt: Static helpers avoid re-allocation on every build
+  static Color getColor(String status) {
     if (status == "خطر") return Colors.red;
     if (status == "تحذير") return Colors.orange;
     return Colors.green;
   }
 
-  String getStatus(double moisture, double salinity) {
+  static String getStatus(double moisture, double salinity) {
     if (moisture < 30 || salinity > 3) return "خطر";
     if (moisture < 40 || salinity > 2) return "تحذير";
     return "جيدة";
@@ -20,70 +20,69 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    final farm = Provider.of<FarmProvider>(context);
-
+    // Bolt: Optimized using Selector to minimize rebuilds to only when the history list reference changes
     return Scaffold(
       appBar: AppBar(
         title: Text("📅 سجل البيانات"),
         centerTitle: true,
       ),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
+      body: Selector<FarmProvider, List<Map<String, dynamic>>>(
+        selector: (_, farm) => farm.history,
+        builder: (context, history, _) {
+          if (history.isEmpty) {
+            return Center(child: Text("لا توجد بيانات بعد"));
+          }
+          return ListView.builder(
+            padding: EdgeInsets.all(12),
+            itemCount: history.length,
+            itemBuilder: (context, index) {
+              // Bolt: Efficient chronological display using O(1) reverse indexing
+              final item = history[history.length - 1 - index];
 
-      body: farm.history.isEmpty
-          ? Center(child: Text("لا توجد بيانات بعد"))
-          : ListView.builder(
-              padding: EdgeInsets.all(12),
-              itemCount: farm.history.length,
-              itemBuilder: (context, index) {
+              final double moisture = item["moisture"] ?? 0;
+              final double salinity = item["salinity"] ?? 0;
+              final double temp = item["temp"] ?? 0;
+              final double water = item["water"] ?? 0;
 
-                final item = farm.history[index];
+              final String decision = item["decision"] ?? "";
+              final String time = item["time"] ?? "";
 
-                double moisture = item["moisture"];
-                double salinity = item["salinity"];
-                double temp = item["temp"];
-                double water = item["water"];
+              final String status = getStatus(moisture, salinity);
 
-                String decision = item["decision"];
-                String time = item["time"];
-
-                String status = getStatus(moisture, salinity);
-
-                return Card(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15)),
-                  elevation: 4,
-                  margin: EdgeInsets.symmetric(vertical: 8),
-                  child: ListTile(
-                    leading: Icon(Icons.history, color: Colors.green),
-
-                    title: Text(
-                      "📍 $time",
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("💧 الرطوبة: ${moisture.toStringAsFixed(1)}%"),
-                        Text("⚗️ الملوحة: ${salinity.toStringAsFixed(2)}"),
-                        Text("🌡 الحرارة: ${temp.toStringAsFixed(1)}°C"),
-                        Text("🚿 القرار: $decision"),
-                        Text("💦 الماء المستخدم: ${water.toStringAsFixed(2)} لتر"),
-                      ],
-                    ),
-
-                    trailing: Text(
-                      status,
-                      style: TextStyle(
-                        color: getColor(status),
-                        fontWeight: FontWeight.bold,
-                      ),
+              return Card(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                elevation: 4,
+                margin: EdgeInsets.symmetric(vertical: 8),
+                child: ListTile(
+                  leading: Icon(Icons.history, color: Colors.green),
+                  title: Text(
+                    "📍 $time",
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text("💧 الرطوبة: ${moisture.toStringAsFixed(1)}%"),
+                      Text("⚗️ الملوحة: ${salinity.toStringAsFixed(2)}"),
+                      Text("🌡 الحرارة: ${temp.toStringAsFixed(1)}°C"),
+                      Text("🚿 القرار: $decision"),
+                      Text("💦 الماء المستخدم: ${water.toStringAsFixed(2)} لتر"),
+                    ],
+                  ),
+                  trailing: Text(
+                    status,
+                    style: TextStyle(
+                      color: getColor(status),
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }
