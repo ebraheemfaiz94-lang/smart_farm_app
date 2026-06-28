@@ -1,0 +1,3 @@
+## 2025-05-14 - Optimized derived state with Selector and Data Classes
+**Learning:** Derived UI state (like a list of alerts calculated from multiple sensor values) should be encapsulated in a specialized data class with a custom `operator ==` (using `listEquals` for collections). This allows `Selector` to semantically compare the derived state and skip rebuilds even when the underlying `ChangeNotifier` frequently notifies listeners of changes that don't affect that specific UI.
+**Action:** Encapsulate expensive or frequently re-calculated derived state into data classes with value-based equality and use `Selector` to scope rebuilds.
