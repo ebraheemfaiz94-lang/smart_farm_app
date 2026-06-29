@@ -6,6 +6,7 @@ import '../screens/notifications_screen.dart';
 import '../screens/crop_screen.dart';
 import '../screens/store_screen.dart';
 import '../screens/ai_screen.dart';
+import '../screens/pest_screen.dart';
 import '../screens/smart_dashboard_screen.dart'; // 🔥 الجديد
 import '../screens/history_screen.dart';
 import '../screens/profile_screen.dart';
@@ -61,7 +62,8 @@ class MainDrawer extends StatelessWidget {
           Divider(),
 
           // 🤖 الذكاء
-          item(context, "العيادة الذكية", AIScreen(), Icons.psychology, "استشارة الذكاء الاصطناعي للمحاصيل"),
+          item(context, "العيادة الزراعية", PestScreen(), Icons.medical_services, "تحليل آفات وأمراض المحاصيل"),
+          item(context, "المساعد الذكي", AIScreen(), Icons.psychology, "استشارة الذكاء الاصطناعي للمحاصيل"),
           item(context, "التحليلات الذكية", SmartDashboardScreen(), Icons.analytics, "عرض تحليلات البيانات المتقدمة"),
           item(context, "سجل البيانات", HistoryScreen(), Icons.history, "عرض سجل بيانات الحساسات"),
 
