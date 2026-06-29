@@ -33,8 +33,6 @@ class ApiConfig {
       'Content-Type': 'application/json',
       if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
       // Add more security headers as needed
-      'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
     };
   }
 
