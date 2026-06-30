@@ -10,7 +10,8 @@ import '../screens/smart_dashboard_screen.dart'; // 🔥 الجديد
 import '../screens/history_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/settings_screen.dart';
-import '../screens/support_screen.dart';
+import '../screens/pest_screen.dart';
+import '../screens/customer_support_screen.dart';
 
 class MainDrawer extends StatelessWidget {
   @override
@@ -61,7 +62,8 @@ class MainDrawer extends StatelessWidget {
           Divider(),
 
           // 🤖 الذكاء
-          item(context, "العيادة الذكية", AIScreen(), Icons.psychology, "استشارة الذكاء الاصطناعي للمحاصيل"),
+          item(context, "العيادة الزراعية", PestScreen(), Icons.medical_services, "تشخيص أمراض النباتات بالذكاء الاصطناعي"),
+          item(context, "المساعد الذكي", AIScreen(), Icons.psychology, "المساعد الذكي للمزارع"),
           item(context, "التحليلات الذكية", SmartDashboardScreen(), Icons.analytics, "عرض تحليلات البيانات المتقدمة"),
           item(context, "سجل البيانات", HistoryScreen(), Icons.history, "عرض سجل بيانات الحساسات"),
 
@@ -70,7 +72,7 @@ class MainDrawer extends StatelessWidget {
           // ⚙️ المستخدم
           item(context, "الحساب", ProfileScreen(), Icons.person, "إدارة الملف الشخصي"),
           item(context, "الإعدادات", SettingsScreen(), Icons.settings, "ضبط إعدادات التطبيق"),
-          item(context, "خدمة العملاء", SupportScreen(), Icons.support_agent, "التواصل مع الدعم الفني"),
+          item(context, "خدمة العملاء", CustomerSupportScreen(), Icons.support_agent, "التواصل مع الدعم الفني"),
         ],
       ),
     );
