@@ -1,4 +1,7 @@
 class ApiConfig {
+  // Centralized timeout for all network requests
+  static const Duration requestTimeout = Duration(seconds: 30);
+
   // Base URLs for different services
   static const String sensorBaseUrl = String.fromEnvironment(
     'SENSOR_API_URL',
@@ -32,9 +35,8 @@ class ApiConfig {
     return {
       'Content-Type': 'application/json',
       if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
-      // Add more security headers as needed
-      'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
+      // Note: Response-oriented security headers (like X-Frame-Options)
+      // are removed as they belong in server responses, not client requests.
     };
   }
 
