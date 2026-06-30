@@ -9,9 +9,20 @@ class PestScreen extends StatefulWidget {
 class _PestScreenState extends State<PestScreen> {
 
   bool showResult = false;
+  bool isAnalyzing = false;
 
-  void analyze() {
+  Future<void> analyze() async {
     setState(() {
+      isAnalyzing = true;
+      showResult = false;
+    });
+
+    await Future.delayed(Duration(seconds: 2));
+
+    if (!mounted) return;
+
+    setState(() {
+      isAnalyzing = false;
       showResult = true;
     });
   }
@@ -32,9 +43,18 @@ class _PestScreenState extends State<PestScreen> {
 
             // زر تصوير
             ElevatedButton.icon(
-              onPressed: analyze,
-              icon: Icon(Icons.camera_alt),
-              label: Text("التقاط صورة وتحليل"),
+              onPressed: isAnalyzing ? null : analyze,
+              icon: isAnalyzing
+                  ? SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : Icon(Icons.camera_alt),
+              label: Text(isAnalyzing ? "جاري التحليل..." : "التقاط صورة وتحليل"),
               style: ElevatedButton.styleFrom(
                 minimumSize: Size(double.infinity, 50),
               ),
