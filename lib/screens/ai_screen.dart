@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:geolocator/geolocator.dart';
@@ -249,7 +250,36 @@ class _AIScreenState extends State<AIScreen> {
                       color: isUser ? Colors.green : Colors.grey[300],
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(msg["text"]!),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(msg["text"]!),
+                        if (!isUser) ...[
+                          Divider(height: 10, color: Colors.grey[400]),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Semantics(
+                              label: "نسخ النص",
+                              button: true,
+                              child: IconButton(
+                                icon: Icon(Icons.copy, size: 18),
+                                tooltip: "نسخ الرد إلى الحافظة",
+                                onPressed: () async {
+                                  await Clipboard.setData(ClipboardData(text: msg["text"]!));
+                                  if (!mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text("تم نسخ النص إلى الحافظة"),
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 );
               },
