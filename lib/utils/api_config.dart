@@ -25,6 +25,9 @@ class ApiConfig {
     defaultValue: 'http://localhost:8000',
   );
 
+  // Security: Global request timeout
+  static const Duration requestTimeout = Duration(seconds: 30);
+
   // Security: Placeholder for Authentication Headers
   static Map<String, String> get authHeaders {
     const String apiKey = String.fromEnvironment('FARM_API_KEY', defaultValue: '');
