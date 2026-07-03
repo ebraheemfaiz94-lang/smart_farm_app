@@ -5,3 +5,7 @@
 ## 2025-05-14 - [IoT Interaction Feedback]
 **Learning:** Hardware-triggering actions (like starting an irrigation system via ESP32/Firebase) have inherent latency. Without immediate visual feedback (loading spinners), users may double-tap or assume the app is frozen.
 **Action:** Always implement loading states for buttons that trigger asynchronous hardware or backend operations.
+
+## 2025-05-19 - [Interactive Action Clarity]
+**Learning:** Using static text to represent an action (like "Order" in a list) is confusing and inaccessible. Users expect interactive elements to provide visual and haptic feedback upon engagement.
+**Action:** Always use interactive components (e.g., `TextButton`, `IconButton`) with immediate feedback (e.g., `SnackBar`) and descriptive `Semantics` for actionable UI elements.
