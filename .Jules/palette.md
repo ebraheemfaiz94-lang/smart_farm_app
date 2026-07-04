@@ -5,3 +5,7 @@
 ## 2025-05-14 - [IoT Interaction Feedback]
 **Learning:** Hardware-triggering actions (like starting an irrigation system via ESP32/Firebase) have inherent latency. Without immediate visual feedback (loading spinners), users may double-tap or assume the app is frozen.
 **Action:** Always implement loading states for buttons that trigger asynchronous hardware or backend operations.
+
+## 2025-05-19 - [Interactive Action Accessibility]
+**Learning:** In list-based interfaces (like a store), using static text for actions ("Request") lacks affordance and screen reader context. Combining `TextButton` for interactivity, `SnackBar` for immediate feedback, and `Semantics` for specific item context ("Request [Item]") significantly improves usability.
+**Action:** Replace static "action" text with semantic buttons and provide immediate visual confirmation for non-navigation actions.
