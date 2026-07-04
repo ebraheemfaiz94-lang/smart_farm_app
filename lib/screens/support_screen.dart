@@ -6,7 +6,7 @@ class SupportScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("خدمة العملاء")),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
       body: Center(
         child: Text("📞 772818919"),
       ),
