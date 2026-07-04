@@ -1,6 +1,7 @@
 // 🔥 استيرادات + Hybrid AI
 import 'dart:io';
 import 'dart:convert';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
@@ -8,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
+import '../utils/api_config.dart';
 import '../widgets/main_drawer.dart';
 import '../services/plant_disease_service.dart';
 import '../services/ai_engine.dart';
@@ -105,11 +107,10 @@ class _AIScreenState extends State<AIScreen> {
   }
 
   // ==============================
-  // 🌦 الطقس
+  // 🌦 الطقس (Harden with Timeout & Validation)
   // ==============================
   Future<void> getWeather() async {
     try {
-
       if (currentLat == null) await testLocation();
       if (currentLat == null) return;
 
@@ -119,7 +120,12 @@ class _AIScreenState extends State<AIScreen> {
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
 
-      final response = await http.get(Uri.parse(url));
+      final response = await http.get(Uri.parse(url)).timeout(ApiConfig.requestTimeout);
+
+      if (!ApiConfig.isResponseValid(response.statusCode)) {
+        throw Exception("Invalid status code: ${response.statusCode}");
+      }
+
       final data = jsonDecode(response.body);
       final weather = data["current_weather"];
 
@@ -132,8 +138,17 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+    } on TimeoutException {
+      if (messages.isNotEmpty && messages.last["text"] == "⏳ تحليل الطقس...") {
+        messages.removeLast();
+      }
+      messages.add({"sender": "bot", "text": "⌛️ انتهت مهلة الاتصال بالطقس"});
+      setState(() {});
     } catch (e) {
-      messages.add({"sender": "bot","text": "❌ فشل"});
+      if (messages.isNotEmpty && messages.last["text"] == "⏳ تحليل الطقس...") {
+        messages.removeLast();
+      }
+      messages.add({"sender": "bot", "text": "❌ فشل جلب بيانات الطقس"});
       setState(() {});
     }
   }
