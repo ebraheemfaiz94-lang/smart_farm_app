@@ -1,0 +1,3 @@
+## 2025-05-20 - Targeted Rebuilds and Const Constructors
+**Learning:** Broadly consuming a `ChangeNotifier` with `Provider.of(context)` causes entire screens to rebuild on every change, even if the relevant data hasn't changed. `Selector` fixes this by only rebuilding when specific derived data changes. Additionally, `const` constructors allow Flutter to skip widget builds entirely during parent rebuilds.
+**Action:** Always prefer `Selector` over `Consumer` or `Provider.of` for screen-level state consumption. Ensure global widgets like Drawers have `const` constructors and are used with the `const` keyword.

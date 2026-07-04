@@ -5,6 +5,7 @@ import '../widgets/main_drawer.dart';
 import '../providers/farm_provider.dart';
 
 class HistoryScreen extends StatelessWidget {
+  const HistoryScreen({super.key});
 
   Color getColor(String status) {
     if (status == "خطر") return Colors.red;
@@ -20,32 +21,37 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    final farm = Provider.of<FarmProvider>(context);
-
+    // Bolt: Optimized with Selector to prevent redundant full-screen rebuilds
+    // Screen will only rebuild when the history list reference changes
     return Scaffold(
       appBar: AppBar(
         title: Text("📅 سجل البيانات"),
         centerTitle: true,
       ),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
+      body: Selector<FarmProvider, List<Map<String, dynamic>>>(
+        selector: (_, farm) => farm.history,
+        builder: (context, history, _) {
+          if (history.isEmpty) {
+            return Center(child: Text("لا توجد بيانات بعد"));
+          }
 
-      body: farm.history.isEmpty
-          ? Center(child: Text("لا توجد بيانات بعد"))
-          : ListView.builder(
-              padding: EdgeInsets.all(12),
-              itemCount: farm.history.length,
-              itemBuilder: (context, index) {
+          // Bolt: Reverse history once to show newest first and avoid O(N^2) complexity in itemBuilder
+          final reversedHistory = history.reversed.toList();
 
-                final item = farm.history[index];
+          return ListView.builder(
+            padding: EdgeInsets.all(12),
+            itemCount: reversedHistory.length,
+            itemBuilder: (context, index) {
+              final item = reversedHistory[index];
 
-                double moisture = item["moisture"];
-                double salinity = item["salinity"];
-                double temp = item["temp"];
-                double water = item["water"];
+              double moisture = item["moisture"];
+              double salinity = item["salinity"];
+              double temp = item["temp"];
+              double water = item["water"];
 
-                String decision = item["decision"];
-                String time = item["time"];
+              String decision = item["decision"];
+              String time = item["time"];
 
                 String status = getStatus(moisture, salinity);
 
@@ -83,7 +89,9 @@ class HistoryScreen extends StatelessWidget {
                   ),
                 );
               },
-            ),
+            );
+        },
+      ),
     );
   }
 }

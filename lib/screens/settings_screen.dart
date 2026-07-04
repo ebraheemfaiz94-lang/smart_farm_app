@@ -6,7 +6,7 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text("الإعدادات")),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
       body: Center(
         child: Text("⚙️ إعدادات التطبيق"),
       ),
