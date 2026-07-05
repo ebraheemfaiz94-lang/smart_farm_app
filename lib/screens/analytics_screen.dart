@@ -85,7 +85,7 @@ class AnalyticsScreen extends StatelessWidget {
         title: Text("📊 التحليلات الذكية"),
         centerTitle: true,
       ),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
 
       body: SingleChildScrollView(
         padding: EdgeInsets.all(12),

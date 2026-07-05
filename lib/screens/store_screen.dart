@@ -55,7 +55,7 @@ class StoreScreen extends StatelessWidget {
         title: Text("🏪 متجر القطع"),
         centerTitle: true,
       ),
-      drawer: MainDrawer(),
+      drawer: const MainDrawer(),
 
       body: ListView.builder(
         itemCount: parts.length,
