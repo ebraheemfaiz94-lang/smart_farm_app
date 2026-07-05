@@ -6,20 +6,22 @@ import '../screens/notifications_screen.dart';
 import '../screens/crop_screen.dart';
 import '../screens/store_screen.dart';
 import '../screens/ai_screen.dart';
-import '../screens/smart_dashboard_screen.dart'; // 🔥 الجديد
+import '../screens/pest_screen.dart'; // 🔥 الإضافة الجديدة
+import '../screens/smart_dashboard_screen.dart';
 import '../screens/history_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/support_screen.dart';
 
 class MainDrawer extends StatelessWidget {
+  const MainDrawer({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Drawer(
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-
           // 🔰 الهيدر
           DrawerHeader(
             decoration: BoxDecoration(
@@ -29,7 +31,7 @@ class MainDrawer extends StatelessWidget {
                 end: Alignment.bottomRight,
               ),
             ),
-            child: Column(
+            child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -58,14 +60,15 @@ class MainDrawer extends StatelessWidget {
           item(context, "إدارة المحصول", CropScreen(), Icons.grass, "إدارة المحاصيل والري"),
           item(context, "متجر القطع", StoreScreen(), Icons.shopping_cart, "تسوق قطع المزرعة الذكية"),
 
-          Divider(),
+          const Divider(),
 
           // 🤖 الذكاء
-          item(context, "العيادة الذكية", AIScreen(), Icons.psychology, "استشارة الذكاء الاصطناعي للمحاصيل"),
+          item(context, "المساعد الذكي", AIScreen(), Icons.psychology, "استشارة الذكاء الاصطناعي للمحاصيل"),
+          item(context, "العيادة الزراعية", PestScreen(), Icons.medical_services, "تشخيص آفات المحاصيل وعلاجها"),
           item(context, "التحليلات الذكية", SmartDashboardScreen(), Icons.analytics, "عرض تحليلات البيانات المتقدمة"),
           item(context, "سجل البيانات", HistoryScreen(), Icons.history, "عرض سجل بيانات الحساسات"),
 
-          Divider(),
+          const Divider(),
 
           // ⚙️ المستخدم
           item(context, "الحساب", ProfileScreen(), Icons.person, "إدارة الملف الشخصي"),
