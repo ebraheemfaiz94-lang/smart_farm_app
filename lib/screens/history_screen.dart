@@ -20,9 +20,7 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    final farm = Provider.of<FarmProvider>(context);
-
+    // Bolt: Optimized with Selector to prevent rebuilds on frequent sensor updates
     return Scaffold(
       appBar: AppBar(
         title: Text("📅 سجل البيانات"),
@@ -30,60 +28,65 @@ class HistoryScreen extends StatelessWidget {
       ),
       drawer: MainDrawer(),
 
-      body: farm.history.isEmpty
-          ? Center(child: Text("لا توجد بيانات بعد"))
-          : ListView.builder(
-              padding: EdgeInsets.all(12),
-              itemCount: farm.history.length,
-              itemBuilder: (context, index) {
+      body: Selector<FarmProvider, List<Map<String, dynamic>>>(
+        selector: (_, farm) => farm.history,
+        builder: (context, history, _) {
+          if (history.isEmpty) {
+            return Center(child: Text("لا توجد بيانات بعد"));
+          }
+          return ListView.builder(
+            padding: EdgeInsets.all(12),
+            itemCount: history.length,
+            itemBuilder: (context, index) {
+              final item = history[index];
 
-                final item = farm.history[index];
+              double moisture = item["moisture"];
+              double salinity = item["salinity"];
+              double temp = item["temp"];
+              double water = item["water"];
 
-                double moisture = item["moisture"];
-                double salinity = item["salinity"];
-                double temp = item["temp"];
-                double water = item["water"];
+              String decision = item["decision"];
+              String time = item["time"];
 
-                String decision = item["decision"];
-                String time = item["time"];
+              String status = getStatus(moisture, salinity);
 
-                String status = getStatus(moisture, salinity);
+              return Card(
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15)),
+                elevation: 4,
+                margin: EdgeInsets.symmetric(vertical: 8),
+                child: ListTile(
+                  leading: Icon(Icons.history, color: Colors.green),
 
-                return Card(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15)),
-                  elevation: 4,
-                  margin: EdgeInsets.symmetric(vertical: 8),
-                  child: ListTile(
-                    leading: Icon(Icons.history, color: Colors.green),
+                  title: Text(
+                    "📍 $time",
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
 
-                    title: Text(
-                      "📍 $time",
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text("💧 الرطوبة: ${moisture.toStringAsFixed(1)}%"),
+                      Text("⚗️ الملوحة: ${salinity.toStringAsFixed(2)}"),
+                      Text("🌡 الحرارة: ${temp.toStringAsFixed(1)}°C"),
+                      Text("🚿 القرار: $decision"),
+                      Text("💦 الماء المستخدم: ${water.toStringAsFixed(2)} لتر"),
+                    ],
+                  ),
 
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("💧 الرطوبة: ${moisture.toStringAsFixed(1)}%"),
-                        Text("⚗️ الملوحة: ${salinity.toStringAsFixed(2)}"),
-                        Text("🌡 الحرارة: ${temp.toStringAsFixed(1)}°C"),
-                        Text("🚿 القرار: $decision"),
-                        Text("💦 الماء المستخدم: ${water.toStringAsFixed(2)} لتر"),
-                      ],
-                    ),
-
-                    trailing: Text(
-                      status,
-                      style: TextStyle(
-                        color: getColor(status),
-                        fontWeight: FontWeight.bold,
-                      ),
+                  trailing: Text(
+                    status,
+                    style: TextStyle(
+                      color: getColor(status),
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }
