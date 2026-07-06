@@ -2,6 +2,7 @@
 import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
@@ -22,6 +23,7 @@ class AIScreen extends StatefulWidget {
 class _AIScreenState extends State<AIScreen> {
 
   final TextEditingController controller = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   List<Map<String, String>> messages = [];
   final ImagePicker picker = ImagePicker();
 
@@ -78,6 +80,18 @@ class _AIScreenState extends State<AIScreen> {
         "📌 سؤالك:\n$question";
   }
 
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
   // ==============================
   // 📍 GPS
   // ==============================
@@ -98,6 +112,7 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+      _scrollToBottom();
     } catch (e) {
       messages.add({"sender": "bot","text": "❌ فشل تحديد الموقع"});
       setState(() {});
@@ -115,6 +130,7 @@ class _AIScreenState extends State<AIScreen> {
 
       messages.add({"sender": "bot", "text": "⏳ تحليل الطقس..."});
       setState(() {});
+      _scrollToBottom();
 
       final url =
           "https://api.open-meteo.com/v1/forecast?latitude=$currentLat&longitude=$currentLon&current_weather=true";
@@ -132,6 +148,7 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+      _scrollToBottom();
     } catch (e) {
       messages.add({"sender": "bot","text": "❌ فشل"});
       setState(() {});
@@ -150,6 +167,7 @@ class _AIScreenState extends State<AIScreen> {
 
     messages.add({"sender": "bot", "text": "⏳ AI يفكر..."});
     setState(() {});
+    _scrollToBottom();
 
     try {
       String reply = await askAI(text);
@@ -157,6 +175,7 @@ class _AIScreenState extends State<AIScreen> {
       messages.removeLast();
       messages.add({"sender": "bot", "text": reply});
       setState(() {});
+      _scrollToBottom();
 
     } catch (e) {
       messages.removeLast();
@@ -176,6 +195,7 @@ class _AIScreenState extends State<AIScreen> {
       messages.add({"sender": "user", "text": "📸 تم رفع صورة"});
       messages.add({"sender": "bot", "text": "⏳ تحليل..."});
       setState(() {});
+      _scrollToBottom();
 
       List<int> bytes = kIsWeb
           ? await picked.readAsBytes()
@@ -203,10 +223,17 @@ class _AIScreenState extends State<AIScreen> {
       });
 
       setState(() {});
+      _scrollToBottom();
     } catch (e) {
       messages.add({"sender": "bot", "text": "❌ فشل"});
       setState(() {});
     }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
@@ -232,6 +259,7 @@ class _AIScreenState extends State<AIScreen> {
 
           Expanded(
             child: ListView.builder(
+              controller: _scrollController,
               padding: EdgeInsets.all(10),
               itemCount: messages.length,
               itemBuilder: (context, index) {
@@ -249,7 +277,35 @@ class _AIScreenState extends State<AIScreen> {
                       color: isUser ? Colors.green : Colors.grey[300],
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(msg["text"]!),
+                    child: Column(
+                      crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                      children: [
+                        Text(msg["text"]!),
+                        if (!isUser) ...[
+                          SizedBox(height: 5),
+                          Semantics(
+                            label: "نسخ النص",
+                            button: true,
+                            child: Tooltip(
+                              message: "نسخ الرد إلى الحافظة",
+                              child: InkWell(
+                                onTap: () {
+                                  Clipboard.setData(ClipboardData(text: msg["text"]!));
+                                  if (!mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text("تم نسخ النص إلى الحافظة"),
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                },
+                                child: Icon(Icons.copy, size: 16, color: Colors.blueGrey),
+                              ),
+                            ),
+                          ),
+                        ]
+                      ],
+                    ),
                   ),
                 );
               },
@@ -297,6 +353,7 @@ class _AIScreenState extends State<AIScreen> {
                       hintText: "اسأل AI...",
                       border: OutlineInputBorder(),
                     ),
+                    onSubmitted: (_) => sendMessage(),
                   ),
                 ),
                 SizedBox(width: 8),
