@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../widgets/main_drawer.dart';
 
 class StoreScreen extends StatelessWidget {
 
-  final List<Map<String, String>> parts = [
+  static const List<Map<String, String>> _parts = [
 
     {"name": "ESP32", "desc": "وحدة التحكم الرئيسية"},
     {"name": "ESP32 إضافي", "desc": "للوحدات الفرعية"},
@@ -48,6 +49,17 @@ class StoreScreen extends StatelessWidget {
 
   ];
 
+  void _handleOrder(BuildContext context, String itemName) {
+    HapticFeedback.lightImpact();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("تم إرسال طلب لـ $itemName بنجاح"),
+        backgroundColor: Colors.green,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -58,18 +70,28 @@ class StoreScreen extends StatelessWidget {
       drawer: MainDrawer(),
 
       body: ListView.builder(
-        itemCount: parts.length,
+        itemCount: _parts.length,
         itemBuilder: (context, index) {
-          final item = parts[index];
+          final item = _parts[index];
 
           return Card(
             margin: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             elevation: 3,
             child: ListTile(
+              onTap: () => _handleOrder(context, item["name"]!),
               leading: Icon(Icons.memory, color: Colors.green),
               title: Text(item["name"]!),
               subtitle: Text(item["desc"]!),
-              trailing: Text("طلب", style: TextStyle(color: Colors.blue)),
+              trailing: Tooltip(
+                message: "إرسال طلب شراء",
+                child: Text(
+                  "طلب",
+                  style: TextStyle(
+                    color: Colors.blue,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
             ),
           );
         },
