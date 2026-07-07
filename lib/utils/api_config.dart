@@ -32,11 +32,11 @@ class ApiConfig {
     return {
       'Content-Type': 'application/json',
       if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
-      // Add more security headers as needed
-      'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
     };
   }
+
+  // Security: Global request timeout to prevent resource exhaustion
+  static const Duration requestTimeout = Duration(seconds: 30);
 
   // Helper to validate response status
   static bool isResponseValid(int statusCode) {
