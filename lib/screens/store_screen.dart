@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import '../widgets/main_drawer.dart';
 
 class StoreScreen extends StatelessWidget {
-
-  final List<Map<String, String>> parts = [
-
+  // Bolt: Using static const for fixed data to prevent redundant allocations on every build
+  static const List<Map<String, String>> parts = [
     {"name": "ESP32", "desc": "وحدة التحكم الرئيسية"},
     {"name": "ESP32 إضافي", "desc": "للوحدات الفرعية"},
     {"name": "LoRa SX1278", "desc": "نقل البيانات لمسافات بعيدة"},
