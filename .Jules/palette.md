@@ -5,3 +5,7 @@
 ## 2025-05-14 - [IoT Interaction Feedback]
 **Learning:** Hardware-triggering actions (like starting an irrigation system via ESP32/Firebase) have inherent latency. Without immediate visual feedback (loading spinners), users may double-tap or assume the app is frozen.
 **Action:** Always implement loading states for buttons that trigger asynchronous hardware or backend operations.
+
+## 2025-05-20 - [Tactile Confirmation]
+**Learning:** Mobile users expect physical feedback for critical actions like placing an order. Combining HapticFeedback with a floating SnackBar significantly increases the perceived responsiveness of the app.
+**Action:** Use HapticFeedback.lightImpact() alongside visual SnackBars for transactional user actions.
