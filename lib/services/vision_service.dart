@@ -17,7 +17,7 @@ class VisionService {
         await http.MultipartFile.fromPath('file', image.path),
       );
 
-      var response = await request.send();
+      var response = await request.send().timeout(ApiConfig.requestTimeout);
 
       if (ApiConfig.isResponseValid(response.statusCode)) {
         final res = await response.stream.bytesToString();
