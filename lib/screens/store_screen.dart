@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../widgets/main_drawer.dart';
 
 class StoreScreen extends StatelessWidget {
 
-  final List<Map<String, String>> parts = [
+  static const List<Map<String, String>> parts = [
 
     {"name": "ESP32", "desc": "وحدة التحكم الرئيسية"},
     {"name": "ESP32 إضافي", "desc": "للوحدات الفرعية"},
@@ -69,7 +70,32 @@ class StoreScreen extends StatelessWidget {
               leading: Icon(Icons.memory, color: Colors.green),
               title: Text(item["name"]!),
               subtitle: Text(item["desc"]!),
-              trailing: Text("طلب", style: TextStyle(color: Colors.blue)),
+              trailing: Semantics(
+                button: true,
+                label: "طلب ${item["name"]}",
+                child: Tooltip(
+                  message: "طلب هذه القطعة للمزرعة",
+                  child: ElevatedButton(
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text("تم إضافة ${item["name"]} إلى طلباتك"),
+                          behavior: SnackBarBehavior.floating,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text("طلب"),
+                  ),
+                ),
+              ),
             ),
           );
         },

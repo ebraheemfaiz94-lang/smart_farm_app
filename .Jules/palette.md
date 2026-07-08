@@ -5,3 +5,7 @@
 ## 2025-05-14 - [IoT Interaction Feedback]
 **Learning:** Hardware-triggering actions (like starting an irrigation system via ESP32/Firebase) have inherent latency. Without immediate visual feedback (loading spinners), users may double-tap or assume the app is frozen.
 **Action:** Always implement loading states for buttons that trigger asynchronous hardware or backend operations.
+
+## 2025-05-21 - [Multi-Sensory Feedback for Actions]
+**Learning:** Converting static text actions to interactive buttons with combined haptic feedback and visual confirmation (SnackBars) dramatically improves the perceived responsiveness and accessibility of transactional UI elements.
+**Action:** Use `ElevatedButton` with `HapticFeedback` and `SnackBar` for key user actions to provide immediate and clear confirmation.
